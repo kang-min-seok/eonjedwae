@@ -1,0 +1,672 @@
+<title>칠하기 그리드 시험판</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one column. A sticky band (tabs, day pager, day heads) sits over a tall paint grid. A coach card above the grid demonstrates press-and-hold until the first successful drag. */
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --fg: #151a26;
+  --muted: #5b6377;
+  --line: #d9deea;
+  --line-soft: #e9ecf3;
+  --rail-bg: #eef1f7;
+  --accent: #2f55d4;
+  --accent-ink: #ffffff;
+  --coach-bg: #e7edff;
+  --heat: 47 85 212;
+  --font: "IBM Plex Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --rail: 46px;
+  --row: 30px;
+  --cols: 4;
+  --press: 280ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10131a; --surface: #181c26; --fg: #e8ebf3; --muted: #9aa3b8;
+    --line: #2c3243; --line-soft: #222838; --rail-bg: #141821;
+    --accent: #7f9cff; --accent-ink: #0d1120; --coach-bg: #1c2440; --heat: 127 156 255;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10131a; --surface: #181c26; --fg: #e8ebf3; --muted: #9aa3b8;
+  --line: #2c3243; --line-soft: #222838; --rail-bg: #141821;
+  --accent: #7f9cff; --accent-ink: #0d1120; --coach-bg: #1c2440; --heat: 127 156 255;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 56px;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+h1 { font-size: 21px; font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.lead { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.lead strong { color: var(--fg); }
+
+.test {
+  border: 1px dashed var(--line); border-radius: 10px; background: var(--surface);
+  padding: 10px 12px; font-size: 13px;
+}
+.test summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+.opts { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.opt { display: flex; flex-direction: column; gap: 6px; }
+.opt-label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button {
+  border: 1px solid var(--line); background: var(--bg); border-radius: 8px;
+  padding: 7px 10px; font-size: 13px; cursor: pointer; text-align: left;
+}
+.seg button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 14px; }
+.link-btn { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 0; cursor: pointer; font-size: 13px; }
+
+.band {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); display: flex; flex-direction: column; gap: 8px; padding-top: 6px;
+}
+.tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--line-soft); border-radius: 10px; padding: 3px; }
+.tab { border: 0; background: transparent; padding: 9px 0; border-radius: 8px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pager-label { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pager button {
+  width: 40px; height: 34px; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 8px; font-size: 17px; cursor: pointer;
+}
+.pager button:disabled { opacity: 0.3; cursor: default; }
+.heads { display: grid; grid-template-columns: var(--rail) 1fr; }
+.heads-cols { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+.dayhead {
+  border: 0; background: transparent; padding: 4px 0 6px; border-radius: 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+.dayhead small { font-size: 11px; color: var(--muted); }
+.dayhead .dnum { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dayhead.tappable { cursor: pointer; }
+.dayhead.tappable .dnum { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.dayhead.full .dnum { color: var(--accent); }
+.dayhead.sun small { color: #d6455d; }
+
+/* 꾹 누르기 안내 카드 */
+.coach {
+  display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center;
+  background: var(--coach-bg); border: 1px solid rgb(var(--heat) / 0.35); border-radius: 12px; padding: 12px 14px;
+}
+.coach-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.coach-text strong { font-size: 16px; line-height: 1.35; }
+.coach-text span { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.demo { position: relative; width: 62px; height: 62px; }
+.demo-grid { display: grid; grid-template-columns: repeat(3, 18px); grid-auto-rows: 18px; gap: 4px; }
+.demo-grid i { display: block; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); }
+.demo-finger {
+  position: absolute; left: 9px; top: 9px; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; background: var(--fg); opacity: 0.85;
+}
+.demo-ring {
+  position: absolute; left: 9px; top: 9px; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border-radius: 50%; border: 2.5px solid var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-grid i.k0 { animation: fill0 3.2s infinite; }
+  .demo-grid i.k1 { animation: fill1 3.2s infinite; }
+  .demo-grid i.k2 { animation: fill2 3.2s infinite; }
+  .demo-finger { animation: finger 3.2s infinite; }
+  .demo-ring { animation: ring 3.2s infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-grid i { background: var(--accent); border-color: var(--accent); }
+  .demo-finger { left: 53px; top: 53px; }
+  .demo-ring { display: none; }
+}
+@keyframes ring {
+  0% { opacity: 0; transform: scale(1.6); }
+  4% { opacity: 1; transform: scale(1.6); }
+  22% { opacity: 1; transform: scale(1); }
+  28%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes finger {
+  0%, 24% { left: 9px; top: 9px; opacity: 0.85; }
+  62%, 84% { left: 53px; top: 53px; opacity: 0.85; }
+  92%, 100% { left: 53px; top: 53px; opacity: 0; }
+}
+@keyframes fill0 { 0%, 22% { background: var(--surface); } 23%, 88% { background: var(--accent); border-color: var(--accent); } 96%, 100% { background: var(--surface); } }
+@keyframes fill1 { 0%, 42% { background: var(--surface); } 43%, 88% { background: var(--accent); border-color: var(--accent); } 96%, 100% { background: var(--surface); } }
+@keyframes fill2 { 0%, 61% { background: var(--surface); } 62%, 88% { background: var(--accent); border-color: var(--accent); } 96%, 100% { background: var(--surface); } }
+
+.best { display: flex; flex-direction: column; gap: 6px; }
+.best-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0; }
+.best-card {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+}
+.best-card:first-of-type { border-color: var(--accent); }
+.best-when { font-weight: 600; font-variant-numeric: tabular-nums; }
+.best-who { font-size: 13px; color: var(--muted); text-align: right; }
+
+.board {
+  display: grid; grid-template-columns: var(--rail) 1fr;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+}
+.rail { display: grid; grid-auto-rows: var(--row); background: var(--rail-bg); border-right: 1px solid var(--line); }
+.rail span {
+  font-size: 11px; color: var(--muted); text-align: right; padding: 3px 6px 0 0;
+  font-variant-numeric: tabular-nums; border-top: 1px solid transparent;
+}
+.rail span.hour { border-top-color: var(--line); }
+.cells {
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: var(--row);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cell { border-left: 1px solid var(--line-soft); border-top: 1px dashed var(--line-soft); position: relative; }
+.cell.c0 { border-left-color: transparent; }
+.cell.hour { border-top: 1px solid var(--line); }
+.cell.on { background: var(--accent); }
+.cell.armed::after {
+  content: ""; position: absolute; inset: 0; background: rgb(var(--heat) / 0.55);
+  transform-origin: bottom; animation: arm var(--press) linear forwards;
+}
+@keyframes arm { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.cell.picked { box-shadow: inset 0 0 0 2px var(--fg); }
+.cell .n { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--fg); opacity: 0.75; font-variant-numeric: tabular-nums; }
+.cell.all-in .n { color: var(--accent-ink); opacity: 1; }
+
+/* 손가락 둘레에 보이는 누르기 진행 고리. 손가락이 칸을 가려도 보이게 크게 그린다. */
+.press-ring {
+  position: fixed; left: 0; top: 0; width: 84px; height: 84px; margin: -42px 0 0 -42px;
+  border-radius: 50%; pointer-events: none; z-index: 30;
+  border: 3px solid var(--accent); background: rgb(var(--heat) / 0.12);
+}
+.press-ring.charging { animation: charge var(--press) ease-out forwards; }
+.press-ring.go { animation: go 320ms ease-out forwards; }
+@keyframes charge { from { transform: scale(1.5); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+@keyframes go { from { transform: scale(1); opacity: 1; } to { transform: scale(0.6); opacity: 0; } }
+
+.status { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.saved { color: var(--accent); font-weight: 600; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 25;
+  transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px);
+  background: var(--fg); color: var(--bg); border-radius: 12px; padding: 12px 16px;
+  font-size: 14px; font-weight: 500; line-height: 1.45; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+}
+
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: var(--surface); border-top: 1px solid var(--line); border-radius: 16px 16px 0 0;
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.12);
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.sheet-inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.sheet-head strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.sheet-head button { border: 0; background: var(--line-soft); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+.who { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; }
+.who b { font-size: 12px; color: var(--muted); width: 3.5em; font-weight: 600; }
+.chip { padding: 4px 10px; border-radius: 999px; background: rgb(var(--heat) / 0.14); color: var(--fg); }
+.chip.out { background: var(--line-soft); color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .cell { transition: background-color 60ms linear; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>동기 저녁 모임 · 언제 돼요?</h1>
+  </header>
+  <p class="lead" id="lead"></p>
+
+  <details class="test" id="test">
+    <summary>시험 설정 (실제 서비스에는 없는 영역)</summary>
+    <div class="opts">
+      <div class="opt">
+        <span class="opt-label">시간 범위</span>
+        <div class="seg" id="opt-range">
+          <button type="button" data-v="evening">저녁 18~24시 (12칸)</button>
+          <button type="button" data-v="day">하루 종일 9~24시 (30칸)</button>
+        </div>
+      </div>
+      <div class="links">
+        <button type="button" class="link-btn" id="reset">내가 칠한 시간 모두 지우기</button>
+        <button type="button" class="link-btn" id="relearn">처음 온 사람처럼 안내 다시 보기</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="band" id="band">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-mine" data-view="mine">내 시간</button>
+      <button class="tab" role="tab" id="tab-all" data-view="all">모두의 시간</button>
+    </div>
+    <div class="pager">
+      <button type="button" id="prev" aria-label="이전 날짜">‹</button>
+      <span class="pager-label" id="pager-label"></span>
+      <button type="button" id="next" aria-label="다음 날짜">›</button>
+    </div>
+    <div class="heads">
+      <span></span>
+      <div class="heads-cols" id="heads"></div>
+    </div>
+  </div>
+
+  <div class="coach" id="coach" hidden>
+    <div class="demo" aria-hidden="true">
+      <div class="demo-grid">
+        <i class="k0"></i><i class="k1"></i><i class="k2"></i>
+        <i class="k1"></i><i class="k1"></i><i class="k2"></i>
+        <i class="k2"></i><i class="k2"></i><i class="k2"></i>
+      </div>
+      <span class="demo-ring"></span>
+      <span class="demo-finger"></span>
+    </div>
+    <div class="coach-text">
+      <strong>꾹 누른 채로 쭉 움직이세요</strong>
+      <span>파란 원이 다 차면 칠해지기 시작해요. 그냥 밀면 화면만 움직여요.</span>
+    </div>
+  </div>
+
+  <section class="best" id="best" hidden></section>
+
+  <div class="board">
+    <div class="rail" id="rail" aria-hidden="true"></div>
+    <div class="cells" id="cells"></div>
+  </div>
+
+  <div class="status">
+    <span id="summary"></span>
+    <span class="saved" id="saved" hidden>저장됨</span>
+  </div>
+</div>
+
+<span class="press-ring" id="press-ring" hidden></span>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <strong id="sheet-title"></strong>
+      <button type="button" id="sheet-close">닫기</button>
+    </div>
+    <div class="who" id="sheet-in"></div>
+    <div class="who" id="sheet-out"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const ME = '나';
+  const PEOPLE = ['지민', '서연', '현우'];
+  // 예시 응답자. 날짜 순번 → [시작시, 끝시) 목록
+  const OTHERS = {
+    지민: { 0: [[18, 23]], 1: [[19, 22]], 3: [[9, 12], [18, 24]], 5: [[10, 22]], 6: [[14, 20]] },
+    서연: { 0: [[19, 24]], 2: [[18, 21]], 3: [[20, 24]], 5: [[12, 18]], 6: [[9, 24]] },
+    현우: { 0: [[18, 21]], 1: [[20, 24]], 3: [[18, 23]], 4: [[19, 22]], 6: [[15, 22]] },
+  };
+  const RANGES = { evening: [36, 48], day: [18, 48] }; // 30분 칸 번호 (18시 = 36)
+  const WD = '일월화수목금토';
+  const DAYS = Array.from({ length: 7 }, (_, i) => new Date(2026, 9, 25 + i));
+  const STORE = 'paint-grid-proto-v2';
+  const LONG_PRESS_MS = 280;
+  const MOVE_TOLERANCE = 10;
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    lead: $('lead'), band: $('band'), heads: $('heads'), rail: $('rail'), cells: $('cells'),
+    pagerLabel: $('pager-label'), prev: $('prev'), next: $('next'), best: $('best'), coach: $('coach'),
+    summary: $('summary'), saved: $('saved'), sheet: $('sheet'), sheetTitle: $('sheet-title'),
+    sheetIn: $('sheet-in'), sheetOut: $('sheet-out'), ring: $('press-ring'), toast: $('toast'),
+  };
+
+  const state = { view: 'mine', range: 'day', page: 0, mine: new Set(), learned: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (saved) {
+      state.range = saved.range === 'evening' ? 'evening' : 'day';
+      state.mine = new Set(saved.mine || []);
+      state.learned = !!saved.learned;
+    }
+  } catch (_) {}
+
+  function key(d, s) { return d + '-' + s; }
+  function slotLabel(s) {
+    const h = Math.floor(s / 2) % 24, m = s % 2 ? '30' : '00';
+    return String(h).padStart(2, '0') + ':' + m;
+  }
+  function endLabel(s) { return s === 48 ? '24:00' : slotLabel(s); }
+  function dayLabel(d) { const t = DAYS[d]; return (t.getMonth() + 1) + '/' + t.getDate() + '(' + WD[t.getDay()] + ')'; }
+  function slots() { const [a, b] = RANGES[state.range]; return Array.from({ length: b - a }, (_, i) => a + i); }
+  function colsPerPage() { return els.cells.parentElement.clientWidth < 520 ? 4 : 7; }
+  function visibleDays() {
+    const per = colsPerPage();
+    const start = Math.min(state.page * per, Math.max(0, DAYS.length - 1));
+    return Array.from({ length: Math.min(per, DAYS.length - start) }, (_, i) => start + i);
+  }
+  function pageCount() { return Math.ceil(DAYS.length / colsPerPage()); }
+  function whoAt(d, s) {
+    const h = s / 2;
+    const list = PEOPLE.filter((p) => (OTHERS[p][d] || []).some(([a, b]) => h >= a && h < b));
+    if (state.mine.has(key(d, s))) list.unshift(ME);
+    return list;
+  }
+
+  let savedTimer = 0;
+  function persist(showSaved = true) {
+    try { localStorage.setItem(STORE, JSON.stringify({ range: state.range, mine: [...state.mine], learned: state.learned })); } catch (_) {}
+    if (!showSaved) return;
+    els.saved.hidden = false;
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => { els.saved.hidden = true; }, 1600);
+  }
+
+  let toastTimer = 0;
+  function toast(text, ms = 2600) {
+    els.toast.textContent = text;
+    els.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { els.toast.hidden = true; }, ms);
+  }
+
+  function renderLead() {
+    if (state.view === 'all') {
+      els.lead.textContent = '진할수록 많은 사람이 되는 시간이에요. 칸을 누르면 누가 되는지 보여요.';
+    } else {
+      els.lead.innerHTML = '되는 시간을 <strong>꾹 누른 채로 쭉</strong> 칠하세요. 날짜를 누르면 하루 전체가 칠해져요.';
+    }
+    els.coach.hidden = state.view !== 'mine' || state.learned;
+  }
+
+  function render() {
+    if (state.page >= pageCount()) state.page = pageCount() - 1;
+    const days = visibleDays();
+    const ss = slots();
+    document.documentElement.style.setProperty('--cols', days.length);
+    document.documentElement.style.setProperty('--press', LONG_PRESS_MS + 'ms');
+
+    renderLead();
+    document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.view === state.view)));
+    document.querySelectorAll('#opt-range button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.range)));
+
+    els.pagerLabel.textContent = dayLabel(days[0]) + ' ~ ' + dayLabel(days[days.length - 1]);
+    els.prev.disabled = state.page === 0;
+    els.next.disabled = state.page >= pageCount() - 1;
+
+    els.heads.replaceChildren(...days.map((d) => {
+      const b = document.createElement(state.view === 'mine' ? 'button' : 'div');
+      b.className = 'dayhead' + (state.view === 'mine' ? ' tappable' : '') + (DAYS[d].getDay() === 0 ? ' sun' : '');
+      if (state.view === 'mine') { b.type = 'button'; b.dataset.d = d; b.setAttribute('aria-label', dayLabel(d) + ' 하루 전체 칠하기'); }
+      if (state.view === 'mine' && ss.every((s) => state.mine.has(key(d, s)))) b.classList.add('full');
+      b.innerHTML = '<small>' + WD[DAYS[d].getDay()] + '</small><span class="dnum">' + (DAYS[d].getMonth() + 1) + '/' + DAYS[d].getDate() + '</span>';
+      return b;
+    }));
+
+    els.rail.replaceChildren(...ss.map((s) => {
+      const span = document.createElement('span');
+      if (s % 2 === 0) { span.className = 'hour'; span.textContent = (s / 2) + '시'; }
+      return span;
+    }));
+
+    const total = PEOPLE.length + 1;
+    const frag = document.createDocumentFragment();
+    ss.forEach((s) => days.forEach((d, i) => {
+      const c = document.createElement('div');
+      c.className = 'cell' + (i === 0 ? ' c0' : '') + (s % 2 === 0 ? ' hour' : '');
+      c.dataset.d = d; c.dataset.s = s;
+      if (state.view === 'mine') {
+        if (state.mine.has(key(d, s))) c.classList.add('on');
+      } else {
+        const n = whoAt(d, s).length;
+        if (n) {
+          c.style.backgroundColor = 'rgb(var(--heat) / ' + (0.12 + 0.88 * n / total).toFixed(2) + ')';
+          c.innerHTML = '<span class="n">' + n + '</span>';
+          if (n === total) c.classList.add('all-in');
+        }
+      }
+      frag.appendChild(c);
+    }));
+    els.cells.replaceChildren(frag);
+
+    renderBest();
+    renderSummary();
+  }
+
+  function refreshPaint() {
+    els.cells.querySelectorAll('.cell').forEach((c) => {
+      c.classList.toggle('on', state.mine.has(key(c.dataset.d, c.dataset.s)));
+    });
+    const ss = slots();
+    els.heads.querySelectorAll('.dayhead.tappable').forEach((h) => {
+      h.classList.toggle('full', ss.every((s) => state.mine.has(key(h.dataset.d, s))));
+    });
+    renderSummary();
+  }
+
+  function renderSummary() {
+    const ss = new Set(slots());
+    let n = 0;
+    state.mine.forEach((k) => { if (ss.has(+k.split('-')[1])) n++; });
+    const h = Math.floor(n / 2), m = n % 2 ? 30 : 0;
+    els.summary.textContent = '내가 칠한 시간 ' + (n ? (h ? h + '시간 ' : '') + (m ? m + '분' : '') : '없음');
+  }
+
+  function renderBest() {
+    if (state.view !== 'all') { els.best.hidden = true; return; }
+    const total = PEOPLE.length + 1;
+    let max = 0;
+    const blocks = [];
+    DAYS.forEach((_, d) => {
+      let cur = null;
+      slots().concat([-1]).forEach((s) => {
+        const who = s < 0 ? [] : whoAt(d, s);
+        const sig = who.join(',');
+        if (cur && cur.sig === sig) { cur.end = s + 1; return; }
+        if (cur && cur.n > 0) blocks.push(cur);
+        cur = s < 0 ? null : { d, start: s, end: s + 1, n: who.length, who, sig };
+      });
+    });
+    blocks.forEach((b) => { max = Math.max(max, b.n); });
+    const top = blocks.filter((b) => b.n === max && max > 0)
+      .sort((a, b) => (b.end - b.start) - (a.end - a.start) || a.d - b.d || a.start - b.start)
+      .slice(0, 3);
+    els.best.hidden = false;
+    if (!top.length) { els.best.innerHTML = '<p class="best-title">아직 겹치는 시간이 없어요</p>'; return; }
+    els.best.innerHTML = '<p class="best-title">이때 만나면 돼요</p>' + top.map((b) => {
+      const missing = [ME, ...PEOPLE].filter((p) => !b.who.includes(p));
+      const who = b.n === total ? total + '명 모두' : b.n + '/' + total + '명 · ' + missing.join(', ') + ' 빠짐';
+      return '<div class="best-card"><span class="best-when">' + dayLabel(b.d) + ' ' + slotLabel(b.start) + '~' + endLabel(b.end) +
+        '</span><span class="best-who">' + who + '</span></div>';
+    }).join('');
+  }
+
+  // ---- 칠하기: 꾹 눌러서 시작, 그냥 밀면 스크롤 ----
+  let drag = null;     // { id, anchor, paint, snapshot, cur, x, y, raf, moved }
+  let pending = null;  // 꾹 누르기 대기 { id, cell, el, x, y, timer }
+
+  function cellOf(el) {
+    const c = el && el.closest && el.closest('.cell');
+    return c && els.cells.contains(c) ? { d: +c.dataset.d, s: +c.dataset.s, el: c } : null;
+  }
+  function cellAt(x, y) {
+    const r = els.cells.getBoundingClientRect();
+    const bandBottom = els.band.getBoundingClientRect().bottom;
+    const cx = Math.min(Math.max(x, r.left + 2), r.right - 2);
+    const cy = Math.min(Math.max(y, Math.max(r.top, bandBottom) + 2), Math.min(r.bottom, innerHeight) - 2);
+    return cellOf(document.elementFromPoint(cx, cy));
+  }
+
+  function showRing(x, y, phase) {
+    const r = els.ring;
+    r.style.left = x + 'px'; r.style.top = y + 'px';
+    r.classList.remove('charging', 'go');
+    void r.offsetWidth; // 애니메이션 다시 시작
+    r.classList.add(phase);
+    r.hidden = false;
+  }
+  function hideRing() { els.ring.hidden = true; els.ring.classList.remove('charging', 'go'); }
+
+  function startDrag(id, cell, x, y) {
+    const k = key(cell.d, cell.s);
+    drag = { id, anchor: cell, cur: cell, paint: !state.mine.has(k), snapshot: new Set(state.mine), x, y, raf: 0, moved: false };
+    applyRect();
+    drag.raf = requestAnimationFrame(autoScroll);
+  }
+
+  function applyRect() {
+    const { anchor, cur, paint, snapshot } = drag;
+    const days = visibleDays();
+    const i0 = Math.min(days.indexOf(anchor.d), days.indexOf(cur.d)), i1 = Math.max(days.indexOf(anchor.d), days.indexOf(cur.d));
+    const s0 = Math.min(anchor.s, cur.s), s1 = Math.max(anchor.s, cur.s);
+    state.mine = new Set(snapshot);
+    for (let i = i0; i <= i1; i++) for (let s = s0; s <= s1; s++) {
+      if (paint) state.mine.add(key(days[i], s)); else state.mine.delete(key(days[i], s));
+    }
+    refreshPaint();
+  }
+
+  function moveDrag(x, y) {
+    drag.x = x; drag.y = y;
+    const c = cellAt(x, y);
+    if (c && (c.d !== drag.cur.d || c.s !== drag.cur.s)) { drag.cur = c; drag.moved = true; applyRect(); }
+  }
+
+  function autoScroll() {
+    if (!drag) return;
+    const top = els.band.getBoundingClientRect().bottom + 40;
+    const bottom = innerHeight - 56;
+    let dy = 0;
+    if (drag.y < top) dy = -Math.min(18, 2 + Math.ceil((top - drag.y) / 4));
+    else if (drag.y > bottom) dy = Math.min(18, 2 + Math.ceil((drag.y - bottom) / 4));
+    if (dy) { window.scrollBy(0, dy); moveDrag(drag.x, drag.y); }
+    drag.raf = requestAnimationFrame(autoScroll);
+  }
+
+  function endDrag() {
+    if (!drag) return;
+    cancelAnimationFrame(drag.raf);
+    const learnedNow = drag.moved && !state.learned;
+    drag = null;
+    if (learnedNow) {
+      state.learned = true;
+      els.coach.hidden = true;
+      toast('잘했어요. 이제 되는 시간을 다 칠하면 끝이에요.');
+    }
+    persist();
+  }
+
+  function clearPending() {
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    pending.el.classList.remove('armed');
+    pending = null;
+  }
+
+  els.cells.addEventListener('pointerdown', (e) => {
+    if (state.view !== 'mine' || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const cell = cellOf(e.target);
+    if (!cell) return;
+    if (e.pointerType === 'mouse') {
+      // 마우스는 스크롤과 겹치지 않으니 바로 칠한다
+      e.preventDefault();
+      startDrag(e.pointerId, cell, e.clientX, e.clientY);
+      return;
+    }
+    clearPending();
+    cell.el.classList.add('armed');
+    showRing(e.clientX, e.clientY, 'charging');
+    pending = {
+      id: e.pointerId, cell, el: cell.el, x: e.clientX, y: e.clientY,
+      timer: setTimeout(() => {
+        const p = pending;
+        clearPending();
+        showRing(p.x, p.y, 'go');
+        try { navigator.vibrate && navigator.vibrate(12); } catch (_) {}
+        startDrag(p.id, p.cell, p.x, p.y);
+      }, LONG_PRESS_MS),
+    };
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (pending && e.pointerId === pending.id && Math.hypot(e.clientX - pending.x, e.clientY - pending.y) > MOVE_TOLERANCE) {
+      clearPending();
+      hideRing();
+    }
+    if (drag && e.pointerId === drag.id) moveDrag(e.clientX, e.clientY);
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (pending && e.pointerId === pending.id) {
+      // 짧게 탭: 한 칸만 바꾸고, 아직 꾹 누르기를 모르면 알려 준다
+      const { cell } = pending;
+      clearPending();
+      hideRing();
+      const k = key(cell.d, cell.s);
+      if (state.mine.has(k)) state.mine.delete(k); else state.mine.add(k);
+      refreshPaint();
+      persist();
+      if (!state.learned) toast('여러 칸은 꾹 누른 채로 움직이면 한 번에 칠해져요.');
+    }
+    if (drag && e.pointerId === drag.id) endDrag();
+  });
+  window.addEventListener('pointercancel', (e) => {
+    if (pending && e.pointerId === pending.id) { clearPending(); hideRing(); }
+    if (drag && e.pointerId === drag.id) endDrag();
+  });
+  // 칠하는 동안에는 브라우저 스크롤을 막는다
+  els.cells.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
+  els.cells.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---- 모두의 시간: 칸 누르면 명단 ----
+  let picked = null;
+  els.cells.addEventListener('click', (e) => {
+    if (state.view !== 'all') return;
+    const cell = cellOf(e.target);
+    if (!cell) return;
+    if (picked) picked.classList.remove('picked');
+    picked = cell.el; picked.classList.add('picked');
+    const inList = whoAt(cell.d, cell.s);
+    const out = [ME, ...PEOPLE].filter((p) => !inList.includes(p));
+    els.sheetTitle.textContent = dayLabel(cell.d) + ' ' + slotLabel(cell.s) + '~' + endLabel(cell.s + 1);
+    els.sheetIn.innerHTML = '<b>돼요</b>' + (inList.length ? inList.map((p) => '<span class="chip">' + p + '</span>').join('') : '<span class="chip out">아무도 없어요</span>');
+    els.sheetOut.innerHTML = '<b>안 돼요</b>' + (out.length ? out.map((p) => '<span class="chip out">' + p + '</span>').join('') : '<span class="chip out">없어요</span>');
+    els.sheet.hidden = false;
+  });
+  function closeSheet() { els.sheet.hidden = true; if (picked) picked.classList.remove('picked'); picked = null; }
+  $('sheet-close').addEventListener('click', closeSheet);
+
+  // ---- 날짜 머리글: 하루 전체 ----
+  els.heads.addEventListener('click', (e) => {
+    const h = e.target.closest('.dayhead.tappable');
+    if (!h) return;
+    const d = +h.dataset.d;
+    const ss = slots();
+    const full = ss.every((s) => state.mine.has(key(d, s)));
+    ss.forEach((s) => { if (full) state.mine.delete(key(d, s)); else state.mine.add(key(d, s)); });
+    refreshPaint();
+    persist();
+  });
+
+  // ---- 탭, 페이지, 시험 설정 ----
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { state.view = t.dataset.view; closeSheet(); render(); }));
+  els.prev.addEventListener('click', () => { state.page = Math.max(0, state.page - 1); closeSheet(); render(); });
+  els.next.addEventListener('click', () => { state.page = Math.min(pageCount() - 1, state.page + 1); closeSheet(); render(); });
+  $('opt-range').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.range = b.dataset.v; persist(false); render(); });
+  $('reset').addEventListener('click', () => { state.mine.clear(); persist(); render(); });
+  $('relearn').addEventListener('click', () => { state.learned = false; state.mine.clear(); state.view = 'mine'; persist(false); render(); });
+
+  let lastCols = 0;
+  window.addEventListener('resize', () => { const c = colsPerPage(); if (c !== lastCols) { lastCols = c; render(); } });
+  lastCols = colsPerPage();
+  render();
+})();
+</script>
