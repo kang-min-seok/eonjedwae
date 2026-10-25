@@ -1,4 +1,4 @@
-// 시간 그리드 공통 틀. 위에 고정되는 띠(탭·날짜 넘기기·요일 머리글)와 왼쪽 시간 열, 날짜 × 30분 칸 영역의 배치를 맡는다.
+// 시간 그리드 공통 틀. 위에 고정되는 띠(날짜 넘기기·요일 머리글)와 왼쪽 시간 열, 날짜 × 30분 칸 영역의 배치를 맡는다.
 // 칠하기 그리드와 히트맵이 칸 내용만 다르고 배치는 같아서, 칸과 머리글은 렌더 함수로 받는다.
 
 import { hourOf, isHourStart, slotRange } from '@eonjedwae/core';
@@ -9,8 +9,6 @@ interface TimeGridFrameProps {
   paging: GridPaging;
   startSlot: number;
   endSlot: number;
-  /** 띠 맨 위(폰의 내 시간·모두의 시간 탭) */
-  bandTop?: ReactNode;
   /** 날짜 넘기기 줄 아래(저장 상태 등) */
   bandNote?: ReactNode;
   renderHead(dateIndex: number): ReactNode;
@@ -24,7 +22,6 @@ export function TimeGridFrame({
   paging,
   startSlot,
   endSlot,
-  bandTop,
   bandNote,
   renderHead,
   renderCell,
@@ -39,9 +36,8 @@ export function TimeGridFrame({
     <div className="flex flex-col">
       <div
         ref={bandRef}
-        className="sticky top-0 z-10 flex flex-col gap-2 bg-bg pt-[calc(env(safe-area-inset-top)+6px)]"
+        className="sticky top-[var(--band-top,env(safe-area-inset-top))] z-10 flex flex-col gap-2 bg-bg pt-1.5"
       >
-        {bandTop}
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"

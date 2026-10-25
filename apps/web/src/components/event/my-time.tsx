@@ -21,7 +21,6 @@ interface MyTimeProps {
   event: EventDetail;
   paging: GridPaging;
   slots: SlotSet;
-  bandTop?: ReactNode;
   saveIndicator: ReactNode;
   onPreview(next: Set<number>): void;
   onCommit(next: Set<number>): void;
@@ -32,15 +31,7 @@ function paintedSummary(event: EventDetail, count: number): string {
   return event.mode === 'time' ? `내가 칠한 시간 ${durationLabel(count)}` : `되는 날 ${count}일`;
 }
 
-export function MyTime({
-  event,
-  paging,
-  slots,
-  bandTop,
-  saveIndicator,
-  onPreview,
-  onCommit,
-}: MyTimeProps) {
+export function MyTime({ event, paging, slots, saveIndicator, onPreview, onCommit }: MyTimeProps) {
   const toast = useToast();
   const learned = useCoachLearned();
   const startedAt = useRef(0);
@@ -79,7 +70,6 @@ export function MyTime({
   if (event.mode === 'date') {
     return (
       <section className="flex flex-col gap-3">
-        {bandTop && <div className="sticky top-0 z-10 bg-bg pt-1.5">{bandTop}</div>}
         <p className="text-[15px] leading-normal text-muted">
           되는 날을 모두 눌러 주세요. 다시 누르면 지워져요.
         </p>
@@ -105,7 +95,6 @@ export function MyTime({
         event={event}
         paging={paging}
         slots={slots}
-        bandTop={bandTop}
         bandNote={summary}
         onPreview={onPreview}
         onCommit={onCommit}

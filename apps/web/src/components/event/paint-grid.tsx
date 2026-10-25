@@ -32,7 +32,6 @@ interface PaintGridProps {
   event: TimeEvent;
   paging: GridPaging;
   slots: SlotSet;
-  bandTop?: ReactNode;
   bandNote?: ReactNode;
   onPreview(next: Set<number>): void;
   onCommit(next: Set<number>): void;
@@ -46,7 +45,6 @@ export function PaintGrid({
   event,
   paging,
   slots,
-  bandTop,
   bandNote,
   onPreview,
   onCommit,
@@ -85,7 +83,6 @@ export function PaintGrid({
         paging={paging}
         startSlot={event.startSlot}
         endSlot={event.endSlot}
-        bandTop={bandTop}
         bandNote={bandNote}
         bandRef={bandRef}
         cellsRef={cellsRef}
