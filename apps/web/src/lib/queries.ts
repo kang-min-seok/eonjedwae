@@ -42,9 +42,10 @@ function useCredentialMutation(
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (name: string) => request(slug, name),
+    /** 새 응답이 목록에 들어온 뒤에 권한을 저장한다 — 먼저 저장하면 화면이 "목록에 없는 응답"으로 보고 권한을 지운다. */
     onSuccess: async (credential) => {
+      await queryClient.invalidateQueries({ queryKey: eventKeys.detail(slug) }).catch(() => {});
       setCredential(slug, credential);
-      await queryClient.invalidateQueries({ queryKey: eventKeys.detail(slug) });
     },
   });
 }
