@@ -4,9 +4,17 @@
 import { createDataClient } from '@eonjedwae/data';
 import type { DataClient } from '@eonjedwae/data';
 import { API_MOCKING, SUPABASE_ANON_KEY, SUPABASE_URL } from '@/lib/env';
-import { fetchAfterMocking } from '@/mocks/start';
 
 let client: DataClient | null = null;
+
+/** 목 모드면 worker 준비 뒤에 보낸다. env 비교가 빌드 상수로 접혀(next.config env) 프로덕션에는 목 import가 빠진다. */
+const fetchAfterMocking: typeof fetch = async (input, init) => {
+  if (process.env.NEXT_PUBLIC_API_MOCKING === 'enabled') {
+    const { ensureMocking } = await import('@/mocks/start');
+    await ensureMocking();
+  }
+  return fetch(input, init);
+};
 
 export function getDataClient(): DataClient {
   client ??= createDataClient(

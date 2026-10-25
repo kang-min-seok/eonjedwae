@@ -9,9 +9,3 @@ export function ensureMocking(): Promise<MockApi> {
   started ??= import('@/mocks/browser').then(({ startMocking }) => startMocking());
   return started;
 }
-
-/** worker가 준비된 뒤에 보내는 fetch. 목 모드 데이터 클라이언트가 쓴다. */
-export const fetchAfterMocking: typeof fetch = async (input, init) => {
-  await ensureMocking();
-  return fetch(input, init);
-};

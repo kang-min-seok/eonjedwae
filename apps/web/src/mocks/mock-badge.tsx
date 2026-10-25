@@ -1,5 +1,5 @@
 // 목 모드 표시. MSW worker가 준비되면 "목 데이터" 배지와 시나리오 메뉴(시나리오 전환, 목 DB 초기화, 내 토큰 지우기)를 띄운다.
-// 요청은 데이터 클라이언트가 worker 준비까지 미루므로 여기서는 화면을 막지 않는다. 목 모드가 아니면 아무것도 그리지 않는다.
+// 요청은 데이터 클라이언트가 worker 준비까지 미루므로 여기서는 화면을 막지 않는다. 목 모드에서만 동적으로 불러온다.
 
 'use client';
 
@@ -9,11 +9,6 @@ import type { MockApi } from '@/mocks/browser';
 import { ensureMocking } from '@/mocks/start';
 
 export function MockBadge() {
-  if (process.env.NEXT_PUBLIC_API_MOCKING !== 'enabled') return null;
-  return <MockMenu />;
-}
-
-function MockMenu() {
   const [api, setApi] = useState<MockApi | null>(null);
   const [open, setOpen] = useState(false);
 
