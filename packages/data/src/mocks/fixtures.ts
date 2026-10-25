@@ -5,10 +5,10 @@ import { addDays, encodeSlot, RESPONDENTS_MAX, slotRange } from '@eonjedwae/core
 import type { MockDbState, MockEvent, MockResponse } from '#mocks/db';
 
 export const FIXTURE_SLUGS = {
-  threePeople: 'demo3333',
-  dateMode: 'datemode',
-  full: 'fullfull',
-  expired: 'expired1',
+  threePeople: 'three333',
+  dateMode: 'dates222',
+  full: 'fifty555',
+  expired: 'expired9',
 } as const;
 
 const FIXTURE_UPDATED_AT = '2026-10-25T00:00:00.000Z';

@@ -38,7 +38,7 @@ pnpm format:check
 
 `NEXT_PUBLIC_API_MOCKING=enabled`로 web을 띄우면 MSW가 `<SUPABASE_URL>/rest/v1/...` 요청을 가로채 PostgREST처럼 응답한다. 목 DB는 브라우저 `localStorage['msw-db']`에 남아 새로고침해도 유지된다.
 
-- 시나리오: 주소에 `?scenario=<이름>`을 붙이거나 오른쪽 위 "목 데이터" 배지 메뉴에서 고른다 — `default`(빈 DB), `three-people`(`/e/demo3333`), `date-mode`(`/e/datemode`), `full`(`/e/fullfull`, 50명), `expired`(`/e/expired1`), `save-fail`(저장 처음 2번 실패), `slow`(응답 1.5초)
+- 시나리오: 주소에 `?scenario=<이름>`을 붙이거나 오른쪽 위 "목 데이터" 배지 메뉴에서 고른다 — `default`(빈 DB), `three-people`(`/e/three333`), `date-mode`(`/e/dates222`), `full`(`/e/fifty555`, 50명), `expired`(`/e/expired9`), `save-fail`(저장 처음 2번 실패), `slow`(응답 1.5초)
 - 배지 메뉴의 "내 토큰 지우기"로 다른 기기에서 연 것처럼 흉내 낸다(이름 눌러 가져오기 확인용).
 
 설계와 구현 계획은 Obsidian vault `Projects/eonjedwae/`에 있다.

@@ -33,7 +33,7 @@ function toRespondent(row: ResponseRow): Respondent {
 
 /** 응답 행 순서는 DB가 보장하지 않으므로(수정하면 바뀜) 이름순으로 고정한다. */
 function byName(a: Respondent, b: Respondent): number {
-  return a.name.localeCompare(b.name, 'ko');
+  return a.name.localeCompare(b.name, 'ko', { numeric: true });
 }
 
 export function toEventDetail(row: EventRow): EventDetail {

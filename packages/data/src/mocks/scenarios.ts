@@ -19,12 +19,12 @@ export type Scenario = (typeof SCENARIOS)[number];
 
 export const SCENARIO_LABELS: Record<Scenario, string> = {
   default: '빈 DB',
-  'three-people': '3명 응답 (demo3333)',
-  'date-mode': '날짜만 모드 (datemode)',
-  full: '50명 찬 모임 (fullfull)',
-  expired: '만료된 모임 (expired1)',
-  'save-fail': '저장 2번 실패 (demo3333)',
-  slow: '느린 망 1.5초 (demo3333)',
+  'three-people': '3명 응답 (three333)',
+  'date-mode': '날짜만 모드 (dates222)',
+  full: '50명 찬 모임 (fifty555)',
+  expired: '만료된 모임 (expired9)',
+  'save-fail': '저장 2번 실패 (three333)',
+  slow: '느린 망 1.5초 (three333)',
 };
 
 const DEFAULT_DELAY_MS = 150;
