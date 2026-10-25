@@ -1,23 +1,320 @@
+/* 전역 스타일과 디자인 토큰. 시험판 팔레트를 라이트·다크 CSS 변수로 두고 Tailwind 색 이름(bg-surface, text-muted …)으로 연결한다. */
+/* 칠하기 그리드 전용 터치 설정과 꾹 누르기·안내 카드 애니메이션도 여기 둔다. */
+
 @import 'tailwindcss';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --fg: #151a26;
+  --muted: #5b6377;
+  --line: #d9deea;
+  --line-soft: #e9ecf3;
+  --rail-bg: #eef1f7;
+  --accent: #2f55d4;
+  --accent-ink: #ffffff;
+  --coach-bg: #e7edff;
+  --sunday: #d6455d;
+  --danger: #c4314b;
+  --heat-rgb: 47 85 212;
+  --shadow-rgb: 0 0 0;
+  --press-ms: 280ms;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme='light']) {
+    --bg: #10131a;
+    --surface: #181c26;
+    --fg: #e8ebf3;
+    --muted: #9aa3b8;
+    --line: #2c3243;
+    --line-soft: #222838;
+    --rail-bg: #141821;
+    --accent: #7f9cff;
+    --accent-ink: #0d1120;
+    --coach-bg: #1c2440;
+    --sunday: #ff7a90;
+    --danger: #ff7a90;
+    --heat-rgb: 127 156 255;
+    color-scheme: dark;
   }
 }
 
+:root[data-theme='dark'] {
+  --bg: #10131a;
+  --surface: #181c26;
+  --fg: #e8ebf3;
+  --muted: #9aa3b8;
+  --line: #2c3243;
+  --line-soft: #222838;
+  --rail-bg: #141821;
+  --accent: #7f9cff;
+  --accent-ink: #0d1120;
+  --coach-bg: #1c2440;
+  --sunday: #ff7a90;
+  --danger: #ff7a90;
+  --heat-rgb: 127 156 255;
+  color-scheme: dark;
+}
+
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-sans:
+    var(--font-plex), -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-rail: var(--rail-bg);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-coach: var(--coach-bg);
+  --color-sunday: var(--sunday);
+  --color-danger: var(--danger);
+  --color-heat-soft: rgb(var(--heat-rgb) / 0.14);
+  --color-heat-ring: rgb(var(--heat-rgb) / 0.35);
+  --color-heat-1: rgb(var(--heat-rgb) / 0.16);
+  --color-heat-2: rgb(var(--heat-rgb) / 0.34);
+  --color-heat-3: rgb(var(--heat-rgb) / 0.52);
+  --color-heat-4: rgb(var(--heat-rgb) / 0.74);
+  --color-heat-5: rgb(var(--heat-rgb) / 1);
+  --color-scrim: rgb(var(--shadow-rgb) / 0.35);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 칠하기 그리드: 세로 스크롤만 브라우저에 맡기고 길게 누르기 메뉴·선택·탭 강조를 막는다 */
+.paint-cells {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-armed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--heat-rgb) / 0.55);
+  transform-origin: bottom;
+  animation: arm var(--press-ms) linear forwards;
+}
+
+@keyframes arm {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.press-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 30;
+  border: 3px solid var(--accent);
+  background: rgb(var(--heat-rgb) / 0.12);
+}
+
+.press-ring[data-phase='charging'] {
+  animation: charge var(--press-ms) ease-out forwards;
+}
+
+.press-ring[data-phase='go'] {
+  animation: go 320ms ease-out forwards;
+}
+
+@keyframes charge {
+  from {
+    transform: scale(1.5);
+    opacity: 0.2;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes go {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* 꾹 누르기 안내 카드의 3×3 시연 */
+.demo-finger {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--fg);
+  opacity: 0.85;
+}
+
+.demo-ring {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 2.5px solid var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-cell[data-k='0'] {
+    animation: fill0 3.2s infinite;
+  }
+  .demo-cell[data-k='1'] {
+    animation: fill1 3.2s infinite;
+  }
+  .demo-cell[data-k='2'] {
+    animation: fill2 3.2s infinite;
+  }
+  .demo-finger {
+    animation: finger 3.2s infinite;
+  }
+  .demo-ring {
+    animation: ring 3.2s infinite;
+  }
+  .paint-cell {
+    transition: background-color 60ms linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-cell {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .demo-finger {
+    left: 53px;
+    top: 53px;
+  }
+  .demo-ring {
+    display: none;
+  }
+}
+
+@keyframes ring {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  4% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  28%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes finger {
+  0%,
+  24% {
+    left: 9px;
+    top: 9px;
+    opacity: 0.85;
+  }
+  62%,
+  84% {
+    left: 53px;
+    top: 53px;
+    opacity: 0.85;
+  }
+  92%,
+  100% {
+    left: 53px;
+    top: 53px;
+    opacity: 0;
+  }
+}
+
+@keyframes fill0 {
+  0%,
+  22% {
+    background: var(--surface);
+  }
+  23%,
+  88% {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  96%,
+  100% {
+    background: var(--surface);
+  }
+}
+
+@keyframes fill1 {
+  0%,
+  42% {
+    background: var(--surface);
+  }
+  43%,
+  88% {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  96%,
+  100% {
+    background: var(--surface);
+  }
+}
+
+@keyframes fill2 {
+  0%,
+  61% {
+    background: var(--surface);
+  }
+  62%,
+  88% {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  96%,
+  100% {
+    background: var(--surface);
+  }
 }
