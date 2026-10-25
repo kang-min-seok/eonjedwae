@@ -1,3 +1,6 @@
+// data 패키지 TypeScript 설정. 루트 공용 설정을 상속한다.
+// data만의 예외 옵션이 없어 공용 설정 상속과 대상 폴더 지정만 둔다.
+
 {
   "extends": "../../tsconfig.base.json",
   "include": ["src"]

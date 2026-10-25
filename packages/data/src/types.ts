@@ -1,3 +1,6 @@
+// 화면이 쓰는 도메인 타입. DB 행(snake_case)을 옮겨 담을 모임·응답자·생성 입력·편집 권한 모양을 정의한다.
+// 모드별로 시간 값 유무가 달라 판별 유니온으로 나눴다 — mode만 확인하면 startSlot/endSlot을 null 검사 없이 쓸 수 있다.
+
 export const EVENT_MODES = ['time', 'date'] as const;
 export type EventMode = (typeof EVENT_MODES)[number];
 

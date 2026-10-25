@@ -1,3 +1,6 @@
+// web 앱 TypeScript 설정. Next.js 플러그인과 @/ → src 별칭을 쓴다.
+// Next 앱은 JSX·DOM 타입·Next 플러그인이 필요해 공용 설정을 상속하지 않고 create-next-app 설정을 유지했다.
+
 {
   "compilerOptions": {
     "target": "ES2017",

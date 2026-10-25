@@ -1,5 +1,6 @@
-// Phase 0 스텁: 계약을 `supabase gen types typescript` 출력 모양으로 손으로 옮긴 것.
-// 서버 S5에서 `pnpm db:types` 생성 결과로 통째로 교체한다. 다르면 계약(메인 계획)을 기준으로 맞춘다.
+// Supabase DB 스키마 타입(테이블·RPC 인자/반환). supabase-js 클라이언트의 제네릭으로 쓴다.
+// 지금은 계약을 `supabase gen types` 출력 모양으로 손으로 옮긴 스텁이고, 서버 S5에서 `pnpm db:types` 생성 결과로 통째로 교체한다.
+// 서버(SQL)보다 먼저 프론트가 같은 타입으로 개발하고, 생성 파일로 바꿨을 때 어긋난 곳이 타입 에러로 드러나게 하려는 것이다.
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
