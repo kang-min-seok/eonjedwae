@@ -3,10 +3,11 @@
 
 import { Suspense } from 'react';
 import { CreateFlow } from '@/components/create/create-flow';
+import { LoadingMessage } from '@/components/ui/status-message';
 
 export default function Home() {
   return (
-    <Suspense>
+    <Suspense fallback={<LoadingMessage text="달력을 준비하고 있어요…" />}>
       <CreateFlow />
     </Suspense>
   );

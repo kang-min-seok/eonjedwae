@@ -30,3 +30,15 @@ export function NewEventLink() {
     </Link>
   );
 }
+
+/** Suspense·조회 대기 중 화면. 정적 껍데기가 비지 않도록 문구 한 줄을 둔다. */
+export function LoadingMessage({ text = '불러오는 중…' }: { text?: string }) {
+  return (
+    <main
+      aria-busy="true"
+      className="mx-auto flex w-full max-w-md flex-1 items-center justify-center px-4 py-16 text-[15px] text-muted"
+    >
+      {text}
+    </main>
+  );
+}

@@ -1,44 +1,33 @@
-// 목 모드 관문. MSW worker가 준비될 때까지 화면을 막고, 준비되면 "목 데이터" 배지와 시나리오 메뉴를 띄운다.
-// worker보다 먼저 요청이 나가면 실제 주소로 새므로 children을 늦게 그린다. 목 모드가 아니면 children을 그대로 그린다.
+// 목 모드 표시. MSW worker가 준비되면 "목 데이터" 배지와 시나리오 메뉴(시나리오 전환, 목 DB 초기화, 내 토큰 지우기)를 띄운다.
+// 요청은 데이터 클라이언트가 worker 준비까지 미루므로 여기서는 화면을 막지 않는다. 목 모드가 아니면 아무것도 그리지 않는다.
 
 'use client';
 
 import { SCENARIO_LABELS, SCENARIOS } from '@eonjedwae/data/mocks';
 import { useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
 import type { MockApi } from '@/mocks/browser';
+import { ensureMocking } from '@/mocks/start';
 
-export function MockGate({ children }: { children: ReactNode }) {
-  if (process.env.NEXT_PUBLIC_API_MOCKING !== 'enabled') return children;
-  return <MockGateInner>{children}</MockGateInner>;
+export function MockBadge() {
+  if (process.env.NEXT_PUBLIC_API_MOCKING !== 'enabled') return null;
+  return <MockMenu />;
 }
 
-function MockGateInner({ children }: { children: ReactNode }) {
+function MockMenu() {
   const [api, setApi] = useState<MockApi | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    void import('@/mocks/browser')
-      .then(({ startMocking }) => startMocking())
-      .then((started) => {
-        if (!cancelled) setApi(started);
-      });
+    void ensureMocking().then((started) => {
+      if (!cancelled) setApi(started);
+    });
     return () => {
       cancelled = true;
     };
   }, []);
 
   if (!api) return null;
-  return (
-    <>
-      {children}
-      <MockBadge api={api} />
-    </>
-  );
-}
-
-function MockBadge({ api }: { api: MockApi }) {
-  const [open, setOpen] = useState(false);
   return (
     <div className="fixed top-[calc(env(safe-area-inset-top)+8px)] right-2 z-50 flex flex-col items-end gap-2 text-xs">
       <button

@@ -4,9 +4,11 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '#database.types';
 
-export function createDataClient(url: string, anonKey: string) {
+/** fetch를 바꿔 끼우면(목 모드에서 worker 준비 대기 등) 모든 요청이 그 함수를 거친다. */
+export function createDataClient(url: string, anonKey: string, fetchImpl?: typeof fetch) {
   return createClient<Database>(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    ...(fetchImpl ? { global: { fetch: fetchImpl } } : {}),
   });
 }
 
