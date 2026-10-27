@@ -14,7 +14,7 @@ import { PaintGrid } from '@/components/event/paint-grid';
 import type { GridPaging } from '@/components/event/use-grid-paging';
 import type { PaintInput } from '@/components/event/use-hold-to-paint';
 import { useToast } from '@/components/ui/toast';
-import { track } from '@/lib/analytics';
+import { onceFor, track } from '@/lib/analytics';
 import { markCoachLearned, useCoachLearned } from '@/lib/coach-learned';
 
 interface MyTimeProps {
@@ -35,20 +35,17 @@ export function MyTime({ event, paging, slots, saveIndicator, onPreview, onCommi
   const toast = useToast();
   const learned = useCoachLearned();
   const startedAt = useRef(0);
-  const hinted = useRef(false);
-  const dragged = useRef(false);
 
   function onTap(input: PaintInput) {
     if (learned) return;
     toast.show('여러 칸은 꾹 누른 채로 움직이면 한 번에 칠해져요.');
-    if (hinted.current) return;
-    hinted.current = true;
-    track('paint_hint_shown', { event_slug: event.slug, input });
+    if (onceFor('paint_hint_shown', event.slug)) {
+      track('paint_hint_shown', { event_slug: event.slug, input });
+    }
   }
 
   function onDragged(input: PaintInput) {
-    if (!dragged.current) {
-      dragged.current = true;
+    if (onceFor('first_drag_painted', event.slug)) {
       track('first_drag_painted', {
         event_slug: event.slug,
         input,

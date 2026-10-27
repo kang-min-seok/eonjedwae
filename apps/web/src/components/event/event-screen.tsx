@@ -12,6 +12,7 @@ import { LoadingMessage, NewEventLink, StatusMessage } from '@/components/ui/sta
 import { track } from '@/lib/analytics';
 import { isCreator, setCredential, useCredential } from '@/lib/local-response';
 import { useEventQuery } from '@/lib/queries';
+import { markVisitedAsGuest } from '@/lib/visit-origin';
 
 export function EventScreen({ slug }: { slug: string }) {
   const query = useEventQuery(slug);
@@ -33,9 +34,11 @@ export function EventScreen({ slug }: { slug: string }) {
   useEffect(() => {
     if (viewed.current || !query.data || credential === undefined) return;
     viewed.current = true;
+    const creator = isCreator(slug);
+    if (!creator) markVisitedAsGuest();
     track('event_page_viewed', {
       event_slug: slug,
-      is_creator: isCreator(slug),
+      is_creator: creator,
       has_local_response: credential !== null,
       respondent_count: query.data.respondents.length,
     });

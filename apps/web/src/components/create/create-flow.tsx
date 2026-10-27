@@ -20,6 +20,7 @@ import { useToast } from '@/components/ui/toast';
 import { track } from '@/lib/analytics';
 import { markCreated } from '@/lib/local-response';
 import { useCreateEvent } from '@/lib/queries';
+import { hasVisitedAsGuest } from '@/lib/visit-origin';
 
 const STEP_PARAM = 'step';
 const TIME_STEP = 'time';
@@ -61,7 +62,7 @@ export function CreateFlow() {
           date_count: input.dates.length,
           time_preset: analyticsPreset(timeChoice),
           has_title: input.title !== '',
-          came_from_link: false,
+          came_from_link: hasVisitedAsGuest(),
         });
         router.push(`/e/${slug}/share`);
       },
