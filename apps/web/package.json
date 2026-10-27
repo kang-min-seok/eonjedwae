@@ -15,6 +15,7 @@
     "@eonjedwae/data": "workspace:*",
     "@tanstack/react-query": "^5.104.5",
     "next": "16.4.2",
+    "posthog-js": "^1.439.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "^4.6.7"

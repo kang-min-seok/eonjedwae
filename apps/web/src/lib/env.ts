@@ -10,3 +10,12 @@ export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || LOCAL_SUPABA
 
 export const SUPABASE_ANON_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || (API_MOCKING ? MOCK_ANON_KEY : '');
+
+/** Production에만 넣는다. 비어 있으면(로컬·프리뷰·CI) 지표를 보내지 않는다 */
+export const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? '';
+
+/** production | preview. 모든 이벤트에 `app_env`로 붙는다 */
+export const APP_ENV = process.env.NEXT_PUBLIC_APP_ENV ?? '';
+
+/** 목 모드는 가짜 데이터라 키가 있어도 보내지 않는다 */
+export const ANALYTICS_ENABLED = POSTHOG_KEY !== '' && !API_MOCKING;
