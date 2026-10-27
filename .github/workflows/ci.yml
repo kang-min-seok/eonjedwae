@@ -18,3 +18,20 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm turbo run lint typecheck test build
+
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # 레포에 고정된 Supabase CLI(devDependency)로 Postgres만 띄운다
+      - run: pnpm supabase db start
+      - run: pnpm db:lint
+      - run: pnpm db:test
+      # 마이그레이션을 바꾸고 생성 타입을 커밋하지 않았으면 실패
+      - run: pnpm db:types && git diff --exit-code packages/data/src/database.types.ts

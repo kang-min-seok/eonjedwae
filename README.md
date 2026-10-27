@@ -12,7 +12,7 @@ pnpm workspace + Turborepo 모노레포. 브라우저가 Supabase REST를 직접
 | `packages/core`                  | 순수 로직 — 칸 인코딩, 날짜, 칠하기, 추천 시간, 제한                                              |
 | `packages/data`                  | 프론트 ↔ 서버 계약 — `Database` 타입, 도메인 타입, 오류 코드, supabase-js 데이터 계층, MSW 핸들러 |
 | `packages/eslint-config`         | 공용 ESLint 규칙(`any` 금지, 상위 상대 경로 임포트 금지)                                          |
-| `supabase/`                      | (예정) SQL 마이그레이션, RPC, pgTAP 테스트                                                        |
+| `supabase/`                      | Supabase CLI — SQL 마이그레이션(테이블·권한·RPC·`pg_cron`), pgTAP 테스트, 로컬 시드               |
 | `docs/prototype/paint-grid.html` | 칠하기 그리드 시험판. 꾹 눌러 칠하기와 안내 방식을 실제 폰에서 확정한 코드라 본 구현의 출발점이다 |
 
 의존 방향은 `web → data → core`. 패키지 내부 임포트는 `#*` subpath imports, `apps/web`은 `@/` 별칭을 쓴다.
@@ -31,6 +31,21 @@ pnpm test
 pnpm build
 pnpm format:check
 ```
+
+### 로컬 Supabase (`db:*`)
+
+Docker가 켜져 있어야 한다.
+
+```bash
+pnpm db:start       # 로컬 Supabase 시작(마이그레이션 + seed.sql). API 127.0.0.1:54321, Studio 127.0.0.1:54323
+pnpm db:reset       # DB를 마이그레이션부터 다시 만들고 시드를 넣는다
+pnpm db:test        # pgTAP 테스트(supabase/tests)
+pnpm db:lint        # plpgsql 린트
+pnpm db:types       # packages/data/src/database.types.ts 재생성 — 마이그레이션을 바꾸면 같이 커밋
+pnpm db:stop
+```
+
+로컬 DB로 web을 띄울 때는 `pnpm supabase status`의 `ANON_KEY`를 `NEXT_PUBLIC_SUPABASE_ANON_KEY`에 넣고 `NEXT_PUBLIC_API_MOCKING`을 비운다. 시드는 목 시나리오와 같은 모임 `three333`, `dates222`, `fifty555`, `expired9`를 만든다.
 
 환경 변수는 `.env.example`을 `apps/web/.env.local`로 복사해 채운다.
 

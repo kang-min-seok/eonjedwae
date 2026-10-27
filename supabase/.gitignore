@@ -1,0 +1,9 @@
+# Supabase CLI가 만드는 로컬 상태·비밀 파일 제외 목록(supabase init 생성).
+# Supabase
+.branches
+.temp
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local
