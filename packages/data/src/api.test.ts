@@ -95,7 +95,7 @@ describe('joinEvent · claimResponse · saveSlots', () => {
     useScenario('three-people');
     const credential = await joinEvent(client, FIXTURE_SLUGS.threePeople, ' 민수 ');
     const updatedAt = await saveSlots(client, credential, [40, 39, 40]);
-    expect(typeof updatedAt).toBe('string');
+    expect(updatedAt).toMatch(/\+00:00$/);
     const event = await getEvent(client, FIXTURE_SLUGS.threePeople);
     const me = event?.respondents.find((respondent) => respondent.id === credential.responseId);
     expect(me).toMatchObject({ name: '민수', slots: [39, 40] });

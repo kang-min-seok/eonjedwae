@@ -11,7 +11,7 @@ export const FIXTURE_SLUGS = {
   expired: 'expired9',
 } as const;
 
-const FIXTURE_UPDATED_AT = '2026-10-25T00:00:00.000Z';
+const FIXTURE_UPDATED_AT = '2026-10-25T00:00:00+00:00';
 const EXPIRED_DAYS_AGO = 40;
 const WEEK_DAYS = 7;
 const DATE_MODE_DAYS = 14;
