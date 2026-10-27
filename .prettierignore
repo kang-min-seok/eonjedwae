@@ -3,3 +3,5 @@ pnpm-lock.yaml
 .turbo/
 docs/prototype/
 apps/web/public/mockServiceWorker.js
+supabase/.temp/
+supabase/.branches/

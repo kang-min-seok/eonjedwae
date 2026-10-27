@@ -78,6 +78,11 @@ const TOKEN_BYTES = 32;
 const HEX_RADIX = 16;
 const UUID_PATTERN = [8, 4, 4, 4, 12];
 
+/** PostgREST가 timestamptz를 내보내는 모양(`…+00:00`, `Z` 아님)으로 맞춘다. */
+function toTimestamptz(date: Date): string {
+  return date.toISOString().replace(/Z$/, '+00:00');
+}
+
 function randomHex(bytes: number): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (byte) =>
     byte.toString(HEX_RADIX).padStart(2, '0'),
@@ -207,7 +212,7 @@ export class MockDb {
       event_id: event.id,
       name: trimmed,
       slots: [],
-      updated_at: new Date().toISOString(),
+      updated_at: toTimestamptz(new Date()),
       token: randomHex(TOKEN_BYTES),
     };
     this.state.responses.push(response);
@@ -246,7 +251,7 @@ export class MockDb {
       throw new MockRpcError('INVALID_INPUT');
     }
     response.slots = [...new Set<number>(slots)].sort((a, b) => a - b);
-    response.updated_at = new Date().toISOString();
+    response.updated_at = toTimestamptz(new Date());
     this.persist();
     return response.updated_at;
   }

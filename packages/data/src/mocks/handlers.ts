@@ -6,6 +6,7 @@ import type { MockDb } from '#mocks/db';
 import { MockRpcError } from '#mocks/db';
 import type { MockControls } from '#mocks/scenarios';
 
+/** supabase-js 2.x의 maybeSingle()은 이 헤더 없이 배열을 받아 직접 푼다. single() 등 다른 호출을 위해 두 모양 모두 흉내 낸다. */
 const OBJECT_ACCEPT = 'application/vnd.pgrst.object+json';
 const EQ_PREFIX = 'eq.';
 const HTTP_BAD_REQUEST = 400;
