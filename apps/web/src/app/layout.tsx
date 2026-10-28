@@ -4,6 +4,7 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_KR } from 'next/font/google';
 import { Providers } from '@/app/providers';
+import { OPEN_GRAPH_BASE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site-metadata';
 import './globals.css';
 
 const plex = IBM_Plex_Sans_KR({
@@ -14,8 +15,9 @@ const plex = IBM_Plex_Sans_KR({
 });
 
 export const metadata: Metadata = {
-  title: '언제돼',
-  description: '링크 하나로 모임 시간을 정해요. 가입 없이 되는 시간을 칠하면 끝.',
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  openGraph: { ...OPEN_GRAPH_BASE, title: SITE_NAME, description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = {
