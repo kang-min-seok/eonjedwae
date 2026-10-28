@@ -7,4 +7,9 @@ import { typescriptConfig } from '@eonjedwae/eslint-config';
 export default defineConfig([
   globalIgnores(['**/.next/**', '**/.turbo/**', 'apps/web/**', 'docs/**']),
   ...typescriptConfig,
+  // 루트 scripts/는 Node에서 돌리는 도구 스크립트다(pnpm lint:scripts)
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { console: 'readonly', process: 'readonly', fetch: 'readonly' } },
+  },
 ]);
