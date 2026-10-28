@@ -1,5 +1,6 @@
 // 모임 링크 미리보기 이미지(1200×630). 모임 이름과 "언제 돼요?", 응답자 수를 동봉한 한글 서브셋 폰트(KS X 1001)로 그린다.
 // 서버가 판단할 수 없는 모임(목 모드 브라우저 전용·읽기 실패)이나 없는 모임은 서비스 이름만 그린다. 폰트 만들기: scripts/README.md
+// 왼쪽 위 마크는 파비콘(src/app/icon.svg)을 그대로 읽어 그린다. 서비스 전체 미리보기는 정적 이미지 src/app/opengraph-image.png.
 
 import { DEFAULT_EVENT_TITLE } from '@eonjedwae/core';
 import { ImageResponse } from 'next/og';
@@ -15,6 +16,9 @@ export const contentType = 'image/png';
 const FONT_NAME = 'OG Sans KR';
 const FONT_WEIGHT = 700;
 const fontData = readFile(join(process.cwd(), 'src/app/fonts/og-bold.ttf'));
+const markSrc = readFile(join(process.cwd(), 'src/app/icon.svg'), 'base64').then(
+  (base64) => `data:image/svg+xml;base64,${base64}`,
+);
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -37,15 +41,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <div
-          style={{
-            display: 'flex',
-            width: 56,
-            height: 56,
-            borderRadius: 14,
-            background: OG_COLORS.accent,
-          }}
-        />
+        {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse(Satori)는 img만 그린다 */}
+        <img src={await markSrc} width={56} height={56} alt="" />
         <span style={{ fontSize: 36, color: OG_COLORS.muted }}>언제돼</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
