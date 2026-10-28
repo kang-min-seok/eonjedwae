@@ -111,7 +111,7 @@ from (
   {
     name: '참여 퍼널',
     description:
-      '링크로 처음 온 사람(만든 사람 아님, 이 브라우저 응답 없음) → 참여 → 첫 드래그 칠하기 → 결과 보기, 사람 기준 1시간 안',
+      '링크로 처음 온 사람(만든 사람 아님, 이 브라우저 응답 없음) → 참여 → 첫 드래그 칠하기, 사람 기준 1시간 안. 결과 보기(result_viewed)는 PC에서 결과가 처음부터 보여 참여보다 먼저 나가므로 단계에서 뺐다',
     query: viz({
       kind: 'FunnelsQuery',
       series: [
@@ -121,7 +121,6 @@ from (
         }),
         events('response_started'),
         events('first_drag_painted'),
-        events('result_viewed'),
       ],
       dateRange: LAST_30_DAYS,
       funnelsFilter: { funnelWindowInterval: 1, funnelWindowIntervalUnit: 'hour' },
