@@ -19,7 +19,7 @@ export function TitleField({ value, onChange }: TitleFieldProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="self-start rounded-lg px-1 py-2 text-[15px] font-medium text-accent"
+        className="self-start rounded-lg px-1 py-2 text-[15px] font-semibold text-accent"
       >
         + 모임 이름 (선택)
       </button>

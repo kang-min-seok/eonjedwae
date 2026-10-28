@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed inset-x-0 bottom-[calc(88px+env(safe-area-inset-bottom))] z-40 flex justify-center px-4"
       >
         {text && (
-          <p className="max-w-[calc(100vw-32px)] rounded-xl bg-fg px-4 py-3 text-sm leading-relaxed font-medium text-bg shadow-lg">
+          <p className="max-w-[calc(100vw-32px)] rounded-xl bg-fg px-4 py-3 text-sm leading-relaxed font-semibold text-bg shadow-lg">
             {text}
           </p>
         )}

@@ -211,7 +211,7 @@ export function DatePicker({ today, selected, onChange, onLimit }: DatePickerPro
                       aria-label={longLabel(date)}
                       onClick={(event) => onKeyboardClick(event, date)}
                       onKeyDown={onKeyDown}
-                      className={`m-0.5 flex aspect-square items-center justify-center rounded-xl text-[15px] font-medium tabular-nums disabled:opacity-25 ${
+                      className={`m-0.5 flex aspect-square items-center justify-center rounded-xl text-[15px] tabular-nums disabled:opacity-25 ${
                         on
                           ? 'bg-accent text-accent-ink'
                           : weekday === SUNDAY
