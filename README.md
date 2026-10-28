@@ -56,4 +56,22 @@ pnpm db:stop
 - 시나리오: 주소에 `?scenario=<이름>`을 붙이거나 오른쪽 위 "목 데이터" 배지 메뉴에서 고른다 — `default`(빈 DB), `three-people`(`/e/three333`), `date-mode`(`/e/dates222`), `full`(`/e/fifty555`, 50명), `expired`(`/e/expired9`), `save-fail`(저장 처음 2번 실패), `slow`(응답 1.5초)
 - 배지 메뉴의 "내 토큰 지우기"로 다른 기기에서 연 것처럼 흉내 낸다(이름 눌러 가져오기 확인용).
 
+### PostHog 대시보드 (`posthog:dashboard`)
+
+PostHog 대시보드 "언제돼 MVP"와 인사이트 9개를 `scripts/posthog/insights.mjs` 정의로 만들고 맞춘다. 이름으로 찾아 없으면 만들고 다르면 고치므로 여러 번 돌려도 된다. 정의에 없는 인사이트는 지우지 않는다.
+
+1. PostHog Settings → Personal API keys에서 키를 만든다. 프로젝트는 언제돼 하나, scope는 `dashboard:write`, `insight:write`, `query:read`.
+2. 레포 루트 `.env.posthog.local`(gitignore됨)에 직접 쓴다 — 채팅·커밋에 붙이지 않는다.
+   ```
+   POSTHOG_PERSONAL_API_KEY=phx_...
+   POSTHOG_PROJECT_ID=<프로젝트 ID>
+   ```
+3. 실행
+   ```bash
+   pnpm posthog:dashboard --dry-run   # 보낼 내용만 출력(조회만 함)
+   pnpm posthog:dashboard             # 맞춘 뒤 인사이트를 한 번씩 실행해 오류 확인, 대시보드 URL 출력
+   ```
+
+정의에 쓰인 이벤트·속성 이름은 `apps/web/src/lib/analytics.ts`의 `AnalyticsEvents`와 대조해, 다르면 아무것도 보내지 않고 실패한다. DB 기준 교차 확인용 SQL은 `supabase/queries/metrics.sql`(Supabase SQL Editor에서 수동 실행).
+
 설계와 구현 계획은 Obsidian vault `Projects/eonjedwae/`에 있다.
