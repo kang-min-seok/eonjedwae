@@ -38,17 +38,18 @@ export function NameGate({ event }: { event: EventDetail }) {
     }
     setInputError(null);
     setTakenName(null);
-    join.mutate(parsed.data, {
-      onSuccess: () =>
+    // 성공하면 권한이 저장되며 이 화면이 사라져 mutate()의 onSuccess가 불리지 않는다 — 언마운트 뒤에도 끝나는 promise를 쓴다
+    join.mutateAsync(parsed.data).then(
+      () =>
         track('response_started', {
           event_slug: event.slug,
           respondent_index: event.respondents.length + 1,
         }),
-      onError: (error) => {
+      (error: unknown) => {
         if (isDataError(error, 'NAME_TAKEN')) setTakenName(parsed.data);
         else setInputError(joinErrorMessage(error));
       },
-    });
+    );
   }
 
   return (

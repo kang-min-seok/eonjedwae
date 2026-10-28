@@ -9,7 +9,8 @@
     "dev": "turbo run dev",
     "dev:mock": "pnpm --filter @eonjedwae/web dev:mock",
     "build": "turbo run build",
-    "lint": "turbo run lint",
+    "lint": "turbo run lint && pnpm lint:scripts",
+    "lint:scripts": "eslint scripts",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "format": "prettier --write .",
@@ -19,7 +20,8 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:lint": "supabase db lint --level warning",
-    "db:types": "node scripts/gen-db-types.mjs"
+    "db:types": "node scripts/gen-db-types.mjs",
+    "posthog:dashboard": "node --env-file=.env.posthog.local scripts/posthog/sync-dashboard.mjs"
   },
   "devDependencies": {
     "@eonjedwae/eslint-config": "workspace:*",

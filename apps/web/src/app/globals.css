@@ -109,6 +109,11 @@ button:disabled {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 넓은 화면: 터치도 즉시 칠하므로 브라우저 스크롤에 넘기지 않는다 */
+.paint-cells[data-instant-touch] {
+  touch-action: none;
+}
+
 .cell-armed::after {
   content: '';
   position: absolute;
