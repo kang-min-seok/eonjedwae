@@ -37,6 +37,8 @@ interface PaintGridProps {
   onCommit(next: Set<number>): void;
   onDragged(input: PaintInput): void;
   onTap(input: PaintInput): void;
+  /** 터치도 꾹 누르지 않고 바로 칠한다(넓은 화면) */
+  instantTouch: boolean;
 }
 
 const pressStyle = { '--press-ms': `${LONG_PRESS_MS}ms` } as CSSProperties;
@@ -50,6 +52,7 @@ export function PaintGrid({
   onCommit,
   onDragged,
   onTap,
+  instantTouch,
 }: PaintGridProps) {
   const cellsRef = useRef<HTMLDivElement>(null);
   const bandRef = useRef<HTMLDivElement>(null);
@@ -63,6 +66,7 @@ export function PaintGrid({
     onCommit,
     onDragged,
     onTap,
+    instantTouch,
   });
 
   /** 키보드·보조기기로 칸을 누른 경우(포인터 이벤트 없이 click만 옴) 한 칸을 바꾼다. */
@@ -86,7 +90,11 @@ export function PaintGrid({
         bandNote={bandNote}
         bandRef={bandRef}
         cellsRef={cellsRef}
-        cellsProps={{ className: 'paint-cells', onClick: onCellsClick }}
+        cellsProps={{
+          className: 'paint-cells',
+          onClick: onCellsClick,
+          ...{ 'data-instant-touch': instantTouch ? '' : undefined },
+        }}
         renderHead={(dateIndex) => {
           const date = event.dates[dateIndex] ?? '';
           const codes = dayCodes(dateIndex, event.startSlot, event.endSlot);

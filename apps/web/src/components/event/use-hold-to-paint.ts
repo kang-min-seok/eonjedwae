@@ -1,5 +1,6 @@
 // 꾹 눌러 칠하기 입력 훅(시험판 이식). 터치는 280ms 누르고 있어야 칠하기가 시작되고, 그 전에 10px 넘게 움직이면 스크롤로 본다.
 // 칠하는 동안은 브라우저 스크롤을 막고 화면 위·아래 끝에서 자동으로 스크롤한다. 마우스는 누르는 즉시 칠한다. 손을 떼면 onCommit.
+// 넓은 화면(instantTouch)에서는 터치도 마우스처럼 즉시 칠한다.
 
 import type { SlotPosition, SlotSet } from '@eonjedwae/core';
 import { applyPaintRect, encodeSlot, paintModeAt, toggleCode } from '@eonjedwae/core';
@@ -40,6 +41,8 @@ interface Drag {
   y: number;
   raf: number;
   moved: boolean;
+  /** 꾹 누르지 않고 누르는 즉시 시작한 드래그 */
+  instant: boolean;
 }
 
 interface Pending {
@@ -64,6 +67,8 @@ export interface HoldToPaintOptions {
   onDragged(input: PaintInput): void;
   /** 짧게 탭해 한 칸만 바꿨을 때 */
   onTap(input: PaintInput): void;
+  /** 터치도 꾹 누르지 않고 바로 칠한다(넓은 화면) */
+  instantTouch: boolean;
 }
 
 function positionOf(element: Element | null, container: HTMLElement | null): SlotPosition | null {
@@ -167,6 +172,7 @@ export function useHoldToPaint(options: HoldToPaintOptions) {
       cell: SlotPosition,
       x: number,
       y: number,
+      instant: boolean,
     ) {
       const snapshot = latest.current.slots;
       const current: Drag = {
@@ -181,6 +187,7 @@ export function useHoldToPaint(options: HoldToPaintOptions) {
         y,
         raf: 0,
         moved: false,
+        instant,
       };
       drag.current = current;
       applyRect(current);
@@ -201,9 +208,16 @@ export function useHoldToPaint(options: HoldToPaintOptions) {
       if (event.pointerType === 'mouse' && event.button !== PRIMARY_BUTTON) return;
       const cell = positionOf(event.target as Element, latest.current.cellsRef.current);
       if (!cell) return;
-      if (event.pointerType === 'mouse') {
+      if (event.pointerType === 'mouse' || latest.current.instantTouch) {
         event.preventDefault();
-        startDrag(event.pointerId, 'mouse', cell, event.clientX, event.clientY);
+        startDrag(
+          event.pointerId,
+          inputOf(event.pointerType),
+          cell,
+          event.clientX,
+          event.clientY,
+          true,
+        );
         return;
       }
       clearPending();
@@ -219,7 +233,7 @@ export function useHoldToPaint(options: HoldToPaintOptions) {
           clearPending();
           setRing({ x: clientX, y: clientY, phase: 'go' });
           navigator.vibrate?.(VIBRATE_MS);
-          startDrag(pointerId, 'touch', cell, clientX, clientY);
+          startDrag(pointerId, 'touch', cell, clientX, clientY, false);
         }, LONG_PRESS_MS),
       };
     }
@@ -248,8 +262,8 @@ export function useHoldToPaint(options: HoldToPaintOptions) {
         latest.current.onTap(inputOf(event.pointerType));
       }
       if (drag.current && event.pointerId === drag.current.pointerId) {
-        if (drag.current.input === 'mouse' && !drag.current.moved) {
-          latest.current.onTap('mouse');
+        if (drag.current.instant && !drag.current.moved) {
+          latest.current.onTap(drag.current.input);
         }
         endDrag();
       }
