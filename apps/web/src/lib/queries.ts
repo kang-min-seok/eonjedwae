@@ -1,15 +1,9 @@
 // TanStack Query 훅 모음. 컴포넌트는 @eonjedwae/data의 api를 직접 부르지 않고 이 훅만 쓴다.
 // 모임 조회 캐시 키와 갱신 규칙(10초 신선, 탭 복귀 시 갱신), 참여·가져오기 후 편집 권한 저장을 한 곳에서 정한다.
+// 모임 만들기 훅은 홈 첫 로드에서 supabase-js를 빼려고 create-event-query.ts로 따로 둔다.
 
-import {
-  claimResponse,
-  createEvent,
-  getEvent,
-  joinEvent,
-  saveSlots,
-  sendFeedback,
-} from '@eonjedwae/data';
-import type { CreateEventInput, EventDetail, ResponseCredential } from '@eonjedwae/data';
+import { claimResponse, getEvent, joinEvent, saveSlots, sendFeedback } from '@eonjedwae/data';
+import type { EventDetail, ResponseCredential } from '@eonjedwae/data';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDataClient } from '@/lib/data-client';
 import { setCredential } from '@/lib/local-response';
@@ -26,12 +20,6 @@ export function useEventQuery(slug: string) {
     queryFn: () => getEvent(getDataClient(), slug),
     staleTime: EVENT_STALE_MS,
     refetchOnWindowFocus: true,
-  });
-}
-
-export function useCreateEvent() {
-  return useMutation({
-    mutationFn: (input: CreateEventInput) => createEvent(getDataClient(), input),
   });
 }
 
