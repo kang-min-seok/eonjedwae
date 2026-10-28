@@ -4,7 +4,7 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_KR } from 'next/font/google';
 import { Providers } from '@/app/providers';
-import { OPEN_GRAPH_BASE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site-metadata';
+import { OPEN_GRAPH_BASE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/site-metadata';
 import './globals.css';
 
 // 한국어 폰트는 유니코드 조각 수백 개로 나뉘어, preload를 켜면 안 쓰는 조각까지 전부 최우선으로 받아 LCP를 막는다.
@@ -18,9 +18,10 @@ const plex = IBM_Plex_Sans_KR({
 });
 
 export const metadata: Metadata = {
-  title: SITE_NAME,
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
   description: SITE_DESCRIPTION,
-  openGraph: { ...OPEN_GRAPH_BASE, title: SITE_NAME, description: SITE_DESCRIPTION },
+  openGraph: { ...OPEN_GRAPH_BASE, title: SITE_TITLE, description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = {
