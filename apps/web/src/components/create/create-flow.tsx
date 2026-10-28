@@ -7,6 +7,7 @@ import { createEventInputSchema, normalizeDates, todayKst } from '@eonjedwae/cor
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { DatePicker } from '@/components/create/date-picker';
+import { DatesStepShell } from '@/components/create/dates-step-shell';
 import {
   analyticsPreset,
   DEFAULT_TIME_CHOICE,
@@ -95,13 +96,7 @@ export function CreateFlow() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 pt-6">
-      <header className="flex flex-col gap-1.5">
-        <h1 className="text-[22px] font-bold tracking-tight">언제 중에 만날까요?</h1>
-        <p className="text-[15px] text-muted">
-          날짜를 누르거나 옆으로 쭉 끌어서 여러 날을 고르세요.
-        </p>
-      </header>
+    <DatesStepShell>
       <DatePicker
         today={today}
         selected={dates}
@@ -117,6 +112,6 @@ export function CreateFlow() {
           {dates.size ? `다음 · ${dates.size}일` : '날짜를 골라 주세요'}
         </PrimaryButton>
       </BottomBar>
-    </main>
+    </DatesStepShell>
   );
 }
