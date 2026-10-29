@@ -76,6 +76,13 @@ export function EventScreen({ slug }: { slug: string }) {
     case 'name':
       return <NameGate event={view.event} />;
     case 'ready':
-      return <Participation event={view.event} credential={view.credential} />;
+      // 결과 화면에서 다른 이름을 가져오면 응답이 바뀐다. 다시 마운트해야 이전 응답의 칠한 칸·저장 대기열이 새 응답으로 넘어가지 않는다
+      return (
+        <Participation
+          key={view.credential.responseId}
+          event={view.event}
+          credential={view.credential}
+        />
+      );
   }
 }
