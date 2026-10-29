@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import {
   dayCodes,
   decodeSlot,
-  durationLabel,
   encodeSlot,
   isSlotInEvent,
   isValidTimeRange,
@@ -37,9 +36,6 @@ describe('slots', () => {
     expect(slotLabel(19)).toBe('09:30');
     expect(slotLabel(38)).toBe('19:00');
     expect(slotLabel(48)).toBe('24:00');
-    expect(durationLabel(3)).toBe('1시간 30분');
-    expect(durationLabel(1)).toBe('30분');
-    expect(durationLabel(4)).toBe('2시간');
   });
 
   it('프리셋 3개는 모두 유효한 범위다', () => {

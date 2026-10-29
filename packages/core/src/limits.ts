@@ -15,7 +15,7 @@ export const RESPONDENTS_MAX = 50;
 /** 마지막 후보 날짜 뒤 이 일수가 지나면 모임이 만료된다. */
 export const EXPIRY_DAYS = 30;
 
-/** 서버가 제목을 비워 둔 모임에 넣는 기본 제목. */
+/** 서버 SQL·목 DB 안전망용 기본 제목. 화면은 사전의 defaultTitle을 채워 보낸다. */
 export const DEFAULT_EVENT_TITLE = '우리 모임';
 
 /** 글자 수를 SQL `char_length`와 같게(코드 포인트 기준) 센다. */

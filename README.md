@@ -15,6 +15,8 @@ pnpm workspace + Turborepo 모노레포. 브라우저가 Supabase RPC 함수로�
 | `supabase/`                      | Supabase CLI — SQL 마이그레이션(테이블·권한·RPC·`pg_cron`), pgTAP 테스트, 로컬 시드               |
 | `docs/prototype/paint-grid.html` | 칠하기 그리드 시험판. 꾹 눌러 칠하기와 안내 방식을 실제 폰에서 확정한 코드라 본 구현의 출발점이다 |
 
+다국어는 한국어·영어(영어 브랜드 WhenOkay)다. `apps/web/src/proxy.ts`가 브라우저 언어(`Accept-Language`)로 내부 `app/[lang]` 경로에 rewrite하고, 문구는 `apps/web/src/lib/i18n/messages`의 TS 사전에 있다. 홈만 `/`(ko)·`/en`(en) 주소를 따로 두어 검색에 각각 색인되고, 모임 링크 `/e/<slug>`에는 언어를 넣지 않아 받는 사람마다 자기 언어로 열린다.
+
 의존 방향은 `web → data → core`. 패키지 내부 임포트는 `#*` subpath imports, `apps/web`은 `@/` 별칭을 쓴다.
 
 ## 스크립트

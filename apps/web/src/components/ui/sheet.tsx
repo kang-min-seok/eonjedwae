@@ -5,6 +5,7 @@
 
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { useMessages } from '@/lib/i18n/i18n-provider';
 
 interface SheetProps {
   title: ReactNode;
@@ -13,6 +14,7 @@ interface SheetProps {
 }
 
 export function Sheet({ title, onClose, children }: SheetProps) {
+  const { common } = useMessages();
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const latestOnClose = useRef(onClose);
@@ -39,7 +41,7 @@ export function Sheet({ title, onClose, children }: SheetProps) {
     <div className="fixed inset-0 z-30 flex items-end">
       <button
         type="button"
-        aria-label="닫기"
+        aria-label={common.close}
         tabIndex={-1}
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-scrim"
@@ -62,7 +64,7 @@ export function Sheet({ title, onClose, children }: SheetProps) {
               onClick={onClose}
               className="rounded-lg bg-line-soft px-3 py-1.5 text-sm"
             >
-              닫기
+              {common.close}
             </button>
           </div>
           {children}

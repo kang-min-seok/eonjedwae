@@ -2,6 +2,7 @@
 // 폰에는 hover가 없어서 when2meet의 마우스 올리기 명단을 탭으로 대신한다.
 
 import { Sheet } from '@/components/ui/sheet';
+import { useMessages } from '@/lib/i18n/i18n-provider';
 
 interface WhoSheetProps {
   title: string;
@@ -11,6 +12,7 @@ interface WhoSheetProps {
 }
 
 function Chips({ label, names, out }: { label: string; names: readonly string[]; out: boolean }) {
+  const { results } = useMessages();
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-sm">
       <b className="w-14 text-xs font-semibold text-muted">{label}</b>
@@ -25,7 +27,7 @@ function Chips({ label, names, out }: { label: string; names: readonly string[];
         ))
       ) : (
         <span className="rounded-full bg-line-soft px-2.5 py-1 text-muted">
-          {out ? '없어요' : '아무도 없어요'}
+          {out ? results.noneUnavailable : results.noneAvailable}
         </span>
       )}
     </div>
@@ -33,10 +35,11 @@ function Chips({ label, names, out }: { label: string; names: readonly string[];
 }
 
 export function WhoSheet({ title, available, missing, onClose }: WhoSheetProps) {
+  const { results } = useMessages();
   return (
     <Sheet title={title} onClose={onClose}>
-      <Chips label="돼요" names={available} out={false} />
-      <Chips label="안 돼요" names={missing} out />
+      <Chips label={results.available} names={available} out={false} />
+      <Chips label={results.unavailable} names={missing} out />
     </Sheet>
   );
 }

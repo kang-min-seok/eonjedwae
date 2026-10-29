@@ -1,12 +1,17 @@
-// heat.ts, limits.ts, slug.ts, event-input.ts 테스트 — 농도 단계, 코드 포인트 글자 수, slug 형식, 입력 스키마.
+// heat.ts, limits.ts, slug.ts, event-input.ts 테스트 — 농도 단계, 코드 포인트 글자 수, slug 형식, 입력 스키마·메시지 키.
 
 import { describe, expect, it } from 'vitest';
 import { createEventInputSchema, feedbackSchema, nameSchema, titleSchema } from '#event-input';
 import { heatLevel } from '#heat';
 import { charLength } from '#limits';
 import { generateSlug, isValidSlug } from '#slug';
+import { isValidationMessage } from '#validation-message';
 
 const today = '2026-10-25';
+
+function firstMessage(result: { success: boolean; error?: { issues: { message: string }[] } }) {
+  return result.error?.issues[0]?.message;
+}
 
 describe('heatLevel', () => {
   it('0명은 0, 전원은 5, 나머지는 비례', () => {
@@ -69,5 +74,30 @@ describe('입력 스키마', () => {
     expect(schema.safeParse({ title: '', mode: 'date', dates: [today, today] }).success).toBe(
       false,
     );
+  });
+
+  it('실패 메시지는 언어 중립 키다', () => {
+    const schema = createEventInputSchema(today);
+    expect(firstMessage(nameSchema.safeParse('   '))).toBe('nameRequired');
+    expect(firstMessage(nameSchema.safeParse('가'.repeat(13)))).toBe('nameTooLong');
+    expect(firstMessage(titleSchema.safeParse('가'.repeat(31)))).toBe('titleTooLong');
+    expect(firstMessage(feedbackSchema.safeParse(''))).toBe('feedbackRequired');
+    expect(firstMessage(schema.safeParse({ title: '', mode: 'date', dates: [] }))).toBe('datesMin');
+    expect(firstMessage(schema.safeParse({ title: '', mode: 'date', dates: [today, today] }))).toBe(
+      'datesDuplicate',
+    );
+    expect(firstMessage(schema.safeParse({ title: '', mode: 'date', dates: ['2026-10-24'] }))).toBe(
+      'datesUnselectable',
+    );
+    expect(
+      firstMessage(
+        schema.safeParse({ title: '', mode: 'time', dates: [today], startSlot: 36, endSlot: 37 }),
+      ),
+    ).toBe('timeRangeTooShort');
+  });
+
+  it('메시지 키 판정', () => {
+    expect(isValidationMessage('nameRequired')).toBe(true);
+    expect(isValidationMessage('이름을 입력해 주세요')).toBe(false);
   });
 });

@@ -3,10 +3,11 @@
 
 'use client';
 
-import { availabilityByCode, availableAt, dateLabel, SUNDAY, weekdayOf } from '@eonjedwae/core';
+import { availabilityByCode, availableAt, SUNDAY, weekdayOf } from '@eonjedwae/core';
 import type { Respondent } from '@eonjedwae/data';
 import { useMemo, useState } from 'react';
 import { WhoSheet } from '@/components/event/who-sheet';
+import { useFormat, useMessages } from '@/lib/i18n/i18n-provider';
 
 const PERCENT = 100;
 
@@ -16,6 +17,8 @@ interface DateBarsProps {
 }
 
 export function DateBars({ dates, people }: DateBarsProps) {
+  const { results } = useMessages();
+  const { dateLabel } = useFormat();
   const availability = useMemo(() => availabilityByCode(people), [people]);
   const [picked, setPicked] = useState<number | null>(null);
   const total = Math.max(1, people.length);
@@ -23,7 +26,7 @@ export function DateBars({ dates, people }: DateBarsProps) {
 
   return (
     <section className="flex flex-col gap-1.5">
-      <p className="text-[13px] text-muted">날짜를 누르면 누가 되는지 보여요.</p>
+      <p className="text-[13px] text-muted">{results.dateHint}</p>
       <ul className="flex flex-col gap-1">
         {dates.map((date, dateIndex) => {
           const count = availableAt(availability, dateIndex).length;
@@ -47,7 +50,9 @@ export function DateBars({ dates, people }: DateBarsProps) {
                     style={{ width: `${(count / total) * PERCENT}%` }}
                   />
                 </span>
-                <span className="text-right text-sm text-muted tabular-nums">{count}명</span>
+                <span className="text-right text-sm text-muted tabular-nums">
+                  {results.countShort(count)}
+                </span>
               </button>
             </li>
           );

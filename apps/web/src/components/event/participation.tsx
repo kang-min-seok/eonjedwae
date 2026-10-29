@@ -17,6 +17,7 @@ import { BottomBar, PrimaryButton, SecondaryButton } from '@/components/ui/botto
 import { SaveIndicator } from '@/components/ui/save-indicator';
 import { useToast } from '@/components/ui/toast';
 import { track } from '@/lib/analytics';
+import { useMessages } from '@/lib/i18n/i18n-provider';
 import { setCredential } from '@/lib/local-response';
 import { useEventQuery } from '@/lib/queries';
 import { useIsWide } from '@/lib/use-is-wide';
@@ -34,6 +35,7 @@ interface ParticipationProps {
 
 export function Participation({ event, credential }: ParticipationProps) {
   const toast = useToast();
+  const messages = useMessages();
   const isWide = useIsWide();
   const { refetch } = useEventQuery(event.slug);
   const me = event.respondents.find((respondent) => respondent.id === credential.responseId);
@@ -45,7 +47,7 @@ export function Participation({ event, credential }: ParticipationProps) {
     slug: event.slug,
     credential,
     onBadToken: () => {
-      toast.show('다른 기기에서 이 응답을 가져갔어요. 이름을 다시 눌러 주세요.', LONG_TOAST_MS);
+      toast.show(messages.event.badToken, LONG_TOAST_MS);
       setCredential(event.slug, null);
     },
   });
@@ -91,9 +93,9 @@ export function Participation({ event, credential }: ParticipationProps) {
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-4 pt-5 pb-6">
       <header className="flex flex-col gap-0.5">
         <h1 className="text-[21px] font-bold tracking-tight text-balance">
-          {event.title} · 언제 돼요?
+          {messages.event.heading(event.title)}
         </h1>
-        <p className="text-sm text-muted">{me?.name}님으로 참여 중</p>
+        <p className="text-sm text-muted">{messages.event.joinedAs(me?.name ?? '')}</p>
       </header>
       {!isWide && (
         <div
@@ -121,9 +123,13 @@ export function Participation({ event, credential }: ParticipationProps) {
       {!isWide && (
         <BottomBar>
           {tab === 'mine' ? (
-            <PrimaryButton onClick={() => changeTab('all')}>결과 보기</PrimaryButton>
+            <PrimaryButton onClick={() => changeTab('all')}>
+              {messages.event.showResults}
+            </PrimaryButton>
           ) : (
-            <SecondaryButton onClick={() => changeTab('mine')}>내 시간 고치기</SecondaryButton>
+            <SecondaryButton onClick={() => changeTab('mine')}>
+              {messages.event.editMine}
+            </SecondaryButton>
           )}
         </BottomBar>
       )}

@@ -10,3 +10,4 @@ export * from '#best-times';
 export * from '#heat';
 export * from '#slug';
 export * from '#event-input';
+export * from '#validation-message';

@@ -16,6 +16,7 @@ import type { PaintInput } from '@/components/event/use-hold-to-paint';
 import { useToast } from '@/components/ui/toast';
 import { onceFor, track } from '@/lib/analytics';
 import { markCoachLearned, useCoachLearned } from '@/lib/coach-learned';
+import { useMessages } from '@/lib/i18n/i18n-provider';
 import { useIsWide } from '@/lib/use-is-wide';
 
 interface MyTimeProps {
@@ -29,6 +30,7 @@ interface MyTimeProps {
 
 export function MyTime({ event, paging, slots, saveIndicator, onPreview, onCommit }: MyTimeProps) {
   const toast = useToast();
+  const { paint } = useMessages();
   const learned = useCoachLearned();
   const isWide = useIsWide();
   const coached = !isWide && !learned;
@@ -36,7 +38,7 @@ export function MyTime({ event, paging, slots, saveIndicator, onPreview, onCommi
 
   function onTap(input: PaintInput) {
     if (isWide || learned) return;
-    toast.show('여러 칸은 꾹 누른 채로 움직이면 한 번에 칠해져요.');
+    toast.show(paint.tapHint);
     if (onceFor('paint_hint_shown', event.slug)) {
       track('paint_hint_shown', { event_slug: event.slug, input });
     }
@@ -52,15 +54,13 @@ export function MyTime({ event, paging, slots, saveIndicator, onPreview, onCommi
     }
     if (isWide || learned) return;
     markCoachLearned();
-    toast.show('잘했어요. 이제 되는 시간을 다 칠하면 끝이에요.');
+    toast.show(paint.dragPraise);
   }
 
   if (event.mode === 'date') {
     return (
       <section className="flex flex-col gap-3">
-        <p className="text-[15px] leading-normal text-muted">
-          되는 날을 모두 눌러 주세요. 다시 누르면 지워져요.
-        </p>
+        <p className="text-[15px] leading-normal text-muted">{paint.dateHint}</p>
         <DatePaint dates={event.dates} slots={slots} onCommit={onCommit} />
         {saveIndicator}
       </section>
@@ -76,8 +76,9 @@ export function MyTime({ event, paging, slots, saveIndicator, onPreview, onCommi
     >
       {!isWide && (
         <p className="text-[15px] leading-normal text-muted">
-          되는 시간을 <strong className="text-fg">꾹 누른 채로 쭉</strong> 칠하세요. 날짜를 누르면
-          하루 전체가 칠해져요.
+          {paint.timeHint.before}
+          <strong className="text-fg">{paint.timeHint.strong}</strong>
+          {paint.timeHint.after}
         </p>
       )}
       {coached && <CoachCard />}

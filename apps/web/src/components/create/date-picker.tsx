@@ -17,11 +17,11 @@ import {
 } from '@eonjedwae/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
+import { useFormat, useMessages } from '@/lib/i18n/i18n-provider';
 
 const VISIBLE_MONTHS = 2;
 /** 오늘 + 90일은 최대 4개 달에 걸친다 */
 const MAX_WINDOW_MONTHS = 4;
-const WEEKDAY_HEADS = ['일', '월', '화', '수', '목', '금', '토'];
 const DATE_ATTRIBUTE = 'data-date';
 
 interface DatePickerProps {
@@ -47,12 +47,9 @@ function dateAt(x: number, y: number): string | null {
   return element?.getAttribute(DATE_ATTRIBUTE) ?? null;
 }
 
-function longLabel(iso: string): string {
-  const [, month, day] = iso.split('-').map(Number);
-  return `${month}월 ${day}일 ${WEEKDAY_HEADS[weekdayOf(iso)]}요일`;
-}
-
 export function DatePicker({ today, selected, onChange, onLimit }: DatePickerProps) {
+  const { create } = useMessages();
+  const format = useFormat();
   const months = useMemo(() => {
     const last = addDays(today, DATE_WINDOW_DAYS);
     const all = calendarMonthsFrom(today, MAX_WINDOW_MONTHS);
@@ -155,7 +152,7 @@ export function DatePicker({ today, selected, onChange, onLimit }: DatePickerPro
       <div className="flex items-center justify-between">
         <button
           type="button"
-          aria-label="이전 달"
+          aria-label={create.prevMonth}
           disabled={offset === 0}
           onClick={() => setOffset((value) => value - 1)}
           className="h-9 w-10 rounded-lg border border-line bg-surface text-lg disabled:opacity-30"
@@ -163,11 +160,11 @@ export function DatePicker({ today, selected, onChange, onLimit }: DatePickerPro
           ‹
         </button>
         <span className="text-sm font-semibold tabular-nums">
-          {visible.map((month) => `${month.year}년 ${month.month}월`).join(' · ')}
+          {visible.map((month) => format.monthTitle(month.year, month.month)).join(' · ')}
         </span>
         <button
           type="button"
-          aria-label="다음 달"
+          aria-label={create.nextMonth}
           disabled={offset + VISIBLE_MONTHS >= months.length}
           onClick={() => setOffset((value) => value + 1)}
           className="h-9 w-10 rounded-lg border border-line bg-surface text-lg disabled:opacity-30"
@@ -183,13 +180,15 @@ export function DatePicker({ today, selected, onChange, onLimit }: DatePickerPro
         {visible.map((month) => (
           <section
             key={month.key}
-            aria-label={`${month.year}년 ${month.month}월`}
+            aria-label={format.monthTitle(month.year, month.month)}
             className="rounded-2xl border border-line bg-surface p-3"
           >
-            <h2 className="mb-2 text-center text-[15px] font-semibold">{month.month}월</h2>
+            <h2 className="mb-2 text-center text-[15px] font-semibold">
+              {format.monthName(month.year, month.month)}
+            </h2>
             <div className="grid grid-cols-7 text-center text-[11px] text-muted">
-              {WEEKDAY_HEADS.map((head, index) => (
-                <span key={head} className={index === SUNDAY ? 'text-sunday' : undefined}>
+              {format.weekdayHeads.map((head, index) => (
+                <span key={index} className={index === SUNDAY ? 'text-sunday' : undefined}>
                   {head}
                 </span>
               ))}
@@ -208,7 +207,7 @@ export function DatePicker({ today, selected, onChange, onLimit }: DatePickerPro
                       data-date={date}
                       disabled={!selectable}
                       aria-pressed={on}
-                      aria-label={longLabel(date)}
+                      aria-label={format.fullDateLabel(date)}
                       onClick={(event) => onKeyboardClick(event, date)}
                       onKeyDown={onKeyDown}
                       className={`m-0.5 flex aspect-square items-center justify-center rounded-xl text-[15px] tabular-nums disabled:opacity-25 ${

@@ -6,7 +6,7 @@
 import type { Respondent } from '@eonjedwae/data';
 import { useState } from 'react';
 import { Sheet } from '@/components/ui/sheet';
-import { withParticle } from '@/lib/korean';
+import { useMessages } from '@/lib/i18n/i18n-provider';
 
 interface RespondentsProps {
   respondents: readonly Respondent[];
@@ -18,13 +18,14 @@ interface RespondentsProps {
 
 export function Respondents({ respondents, myId, heading, claiming, onClaim }: RespondentsProps) {
   const [confirming, setConfirming] = useState<string | null>(null);
+  const messages = useMessages().respondents;
 
   if (!respondents.length) return null;
 
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-sm font-semibold text-muted">
-        {heading ?? `${respondents.length}명 응답`}
+        {heading ?? messages.heading(respondents.length)}
       </h2>
       <ul className="flex flex-wrap gap-1.5">
         {respondents.map((respondent) => {
@@ -36,9 +37,7 @@ export function Respondents({ respondents, myId, heading, claiming, onClaim }: R
                 disabled={isMe}
                 onClick={() => setConfirming(respondent.name)}
                 aria-label={
-                  isMe
-                    ? `${respondent.name} (나)`
-                    : `${withParticle(respondent.name, '으로', '로')} 이어서 고치기`
+                  isMe ? `${respondent.name}${messages.meSuffix}` : messages.claim(respondent.name)
                 }
                 className={`rounded-full px-3 py-1.5 text-sm ${
                   isMe
@@ -47,21 +46,15 @@ export function Respondents({ respondents, myId, heading, claiming, onClaim }: R
                 }`}
               >
                 {respondent.name}
-                {isMe && ' (나)'}
+                {isMe && messages.meSuffix}
               </button>
             </li>
           );
         })}
       </ul>
       {confirming && (
-        <Sheet
-          title={`'${confirming}' 이름으로 이어서 고칠까요?`}
-          onClose={() => setConfirming(null)}
-        >
-          <p className="text-[15px] leading-relaxed text-muted">
-            내 응답이 맞을 때만 눌러 주세요. 이 기기에서 고치면 전에 쓰던 기기에서는 더 고칠 수
-            없어요.
-          </p>
+        <Sheet title={messages.confirmTitle(confirming)} onClose={() => setConfirming(null)}>
+          <p className="text-[15px] leading-relaxed text-muted">{messages.confirmBody}</p>
           <button
             type="button"
             disabled={claiming}
@@ -71,7 +64,7 @@ export function Respondents({ respondents, myId, heading, claiming, onClaim }: R
             }}
             className="h-12 rounded-xl bg-accent font-semibold text-accent-ink disabled:opacity-40"
           >
-            네, 제 응답이에요
+            {messages.confirmYes}
           </button>
         </Sheet>
       )}
