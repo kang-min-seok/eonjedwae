@@ -19,7 +19,7 @@ import {
   TITLE_MAX_LENGTH,
 } from '@eonjedwae/core';
 import type { ServerErrorCode } from '#errors';
-import type { EventRow } from '#map';
+import type { EventRow, JoinRow } from '#map';
 
 export interface MockEvent {
   id: string;
@@ -110,6 +110,11 @@ function trimmedLengthBetween(value: unknown, min: number, max: number): value i
   return length >= min && length <= max;
 }
 
+/** join_event·claim_response 반환 행. 서버 RPC와 같이 편집 토큰과 응답자 행을 담는다. */
+function toJoinRow({ id, token, name, slots, updated_at }: MockResponse): JoinRow {
+  return { response_id: id, token, name, slots: [...slots], updated_at };
+}
+
 export interface CreateEventArgs {
   p_title: unknown;
   p_mode: unknown;
@@ -198,7 +203,7 @@ export class MockDb {
     return slug;
   }
 
-  joinEvent(slug: unknown, name: unknown): { response_id: string; token: string } {
+  joinEvent(slug: unknown, name: unknown): JoinRow {
     const event = this.openEvent(slug);
     if (!trimmedLengthBetween(name, 1, NAME_MAX_LENGTH)) throw new MockRpcError('INVALID_INPUT');
     const responses = this.state.responses.filter((response) => response.event_id === event.id);
@@ -217,10 +222,10 @@ export class MockDb {
     };
     this.state.responses.push(response);
     this.persist();
-    return { response_id: response.id, token: response.token };
+    return toJoinRow(response);
   }
 
-  claimResponse(slug: unknown, name: unknown): { response_id: string; token: string } {
+  claimResponse(slug: unknown, name: unknown): JoinRow {
     const event = this.openEvent(slug);
     const trimmed = typeof name === 'string' ? name.trim() : '';
     const response = this.state.responses.find(
@@ -229,7 +234,7 @@ export class MockDb {
     if (!response) throw new MockRpcError('NOT_FOUND');
     response.token = randomHex(TOKEN_BYTES);
     this.persist();
-    return { response_id: response.id, token: response.token };
+    return toJoinRow(response);
   }
 
   saveSlots(responseId: unknown, token: unknown, slots: unknown): string {

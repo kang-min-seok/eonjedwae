@@ -93,7 +93,8 @@ describe('createEvent', () => {
 describe('joinEvent · claimResponse · saveSlots', () => {
   it('참여 → 저장 → 다시 읽기', async () => {
     useScenario('three-people');
-    const credential = await joinEvent(client, FIXTURE_SLUGS.threePeople, ' 민수 ');
+    const { credential, respondent } = await joinEvent(client, FIXTURE_SLUGS.threePeople, ' 민수 ');
+    expect(respondent).toMatchObject({ id: credential.responseId, name: '민수', slots: [] });
     const updatedAt = await saveSlots(client, credential, [40, 39, 40]);
     expect(updatedAt).toMatch(/\+00:00$/);
     const event = await getEvent(client, FIXTURE_SLUGS.threePeople);
@@ -119,12 +120,25 @@ describe('joinEvent · claimResponse · saveSlots', () => {
 
   it('가져오기 후 이전 토큰은 BAD_TOKEN', async () => {
     useScenario('three-people');
-    const first = await joinEvent(client, FIXTURE_SLUGS.threePeople, '민수');
-    const second = await claimResponse(client, FIXTURE_SLUGS.threePeople, '민수');
+    const { credential: first } = await joinEvent(client, FIXTURE_SLUGS.threePeople, '민수');
+    const { credential: second } = await claimResponse(client, FIXTURE_SLUGS.threePeople, '민수');
     expect(second.responseId).toBe(first.responseId);
     expect(second.token).not.toBe(first.token);
     await expectCode(saveSlots(client, first, [40]), 'BAD_TOKEN');
     await expect(saveSlots(client, second, [40])).resolves.toEqual(expect.any(String));
+  });
+
+  it('가져오기는 서버에 저장된 최신 칸을 같이 돌려준다', async () => {
+    useScenario('three-people');
+    const { credential } = await joinEvent(client, FIXTURE_SLUGS.threePeople, '민수');
+    const updatedAt = await saveSlots(client, credential, [40, 39]);
+    const { respondent } = await claimResponse(client, FIXTURE_SLUGS.threePeople, ' 민수 ');
+    expect(respondent).toEqual({
+      id: credential.responseId,
+      name: '민수',
+      slots: [39, 40],
+      updatedAt,
+    });
   });
 
   it('없는 이름 가져오기는 NOT_FOUND', async () => {
@@ -134,13 +148,13 @@ describe('joinEvent · claimResponse · saveSlots', () => {
 
   it('모임 범위 밖 칸은 INVALID_INPUT', async () => {
     useScenario('three-people');
-    const credential = await joinEvent(client, FIXTURE_SLUGS.threePeople, '민수');
+    const { credential } = await joinEvent(client, FIXTURE_SLUGS.threePeople, '민수');
     await expectCode(saveSlots(client, credential, [0]), 'INVALID_INPUT');
   });
 
   it('save-fail 시나리오는 처음 2번 UNKNOWN으로 실패한다', async () => {
     useScenario('three-people');
-    const credential = await joinEvent(client, FIXTURE_SLUGS.threePeople, '민수');
+    const { credential } = await joinEvent(client, FIXTURE_SLUGS.threePeople, '민수');
     controls.saveFailuresLeft = scenarioControls('save-fail').saveFailuresLeft;
     await expectCode(saveSlots(client, credential, [40]), 'UNKNOWN');
     await expectCode(saveSlots(client, credential, [40]), 'UNKNOWN');

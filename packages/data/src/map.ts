@@ -2,7 +2,8 @@
 // 생성 타입은 RPC `returns table` 결과를 항상 있는 값으로 표시하므로, 행이 비어 오는 경우는 여기서 오류로 바꾼다.
 
 import { DataError } from '#errors';
-import type { EventDetail, Respondent, ResponseCredential } from '#types';
+import { byName } from '#respondents';
+import type { EventDetail, JoinResult, Respondent } from '#types';
 
 /** 모임 조회 select. responses는 컬럼 권한 때문에 반드시 나열해야 한다(`*` 금지). */
 export const EVENT_SELECT =
@@ -31,11 +32,6 @@ function toRespondent(row: ResponseRow): Respondent {
   return { id: row.id, name: row.name, slots: row.slots, updatedAt: row.updated_at };
 }
 
-/** 응답 행 순서는 DB가 보장하지 않으므로(수정하면 바뀜) 이름순으로 고정한다. */
-function byName(a: Respondent, b: Respondent): number {
-  return a.name.localeCompare(b.name, 'ko', { numeric: true });
-}
-
 export function toEventDetail(row: EventRow): EventDetail {
   const base = {
     id: row.id,
@@ -52,13 +48,20 @@ export function toEventDetail(row: EventRow): EventDetail {
   throw new DataError('UNKNOWN', { cause: row });
 }
 
-/** `returns table(response_id, token)` RPC의 첫 행. 비어 있으면 계약 위반이다. */
-export function toCredential(
-  rows: readonly { response_id: string; token: string }[] | null,
-): ResponseCredential {
+/** `join_event`·`claim_response`가 돌려주는 행. 응답 id는 `response_id`로 온다. */
+export interface JoinRow extends Omit<ResponseRow, 'id'> {
+  response_id: string;
+  token: string;
+}
+
+/** 참여·가져오기 RPC의 첫 행 → 편집 권한 + 응답자. 비어 있으면 계약 위반이다. */
+export function toJoinResult(rows: readonly JoinRow[] | null): JoinResult {
   const row = rows?.[0];
   if (!row?.response_id || !row.token) throw new DataError('UNKNOWN', { cause: rows });
-  return { responseId: row.response_id, token: row.token };
+  return {
+    credential: { responseId: row.response_id, token: row.token },
+    respondent: toRespondent({ ...row, id: row.response_id }),
+  };
 }
 
 /** 스칼라를 돌려주는 RPC(slug, updated_at)의 값. supabase-js는 `T | null`로 주지만 성공 응답에서 비면 계약 위반이다. */

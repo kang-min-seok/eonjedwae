@@ -3,9 +3,9 @@
 
 import type { DataClient } from '#client';
 import { toDataError } from '#errors';
-import { EVENT_SELECT, requireValue, toCredential, toEventDetail } from '#map';
+import { EVENT_SELECT, requireValue, toEventDetail, toJoinResult } from '#map';
 import type { EventRow } from '#map';
-import type { CreateEventInput, EventDetail, ResponseCredential } from '#types';
+import type { CreateEventInput, EventDetail, JoinResult, ResponseCredential } from '#types';
 
 interface SupabaseResult<T> {
   data: T;
@@ -45,17 +45,17 @@ export async function joinEvent(
   client: DataClient,
   slug: string,
   name: string,
-): Promise<ResponseCredential> {
-  return toCredential(unwrap(await client.rpc('join_event', { p_slug: slug, p_name: name })));
+): Promise<JoinResult> {
+  return toJoinResult(unwrap(await client.rpc('join_event', { p_slug: slug, p_name: name })));
 }
 
-/** 이 이름의 응답에 새 토큰을 받는다. 이전 토큰은 무효가 된다. */
+/** 이 이름의 응답에 새 토큰을 받는다. 이전 토큰은 무효가 된다. 응답자는 서버의 최신 칸을 담는다. */
 export async function claimResponse(
   client: DataClient,
   slug: string,
   name: string,
-): Promise<ResponseCredential> {
-  return toCredential(unwrap(await client.rpc('claim_response', { p_slug: slug, p_name: name })));
+): Promise<JoinResult> {
+  return toJoinResult(unwrap(await client.rpc('claim_response', { p_slug: slug, p_name: name })));
 }
 
 /** 내 칸 전체를 덮어쓴다. 반환값은 서버의 updated_at. */

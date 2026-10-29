@@ -3,7 +3,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(19);
+select plan(21);
 
 -- 테이블 권한
 select ok(has_table_privilege('anon', 'public.events', 'select'), 'anon은 events를 읽을 수 있다');
@@ -49,6 +49,15 @@ select ok(
 select ok(
   not has_function_privilege('authenticated', 'public.join_event(text, text)', 'execute'),
   'authenticated는 public RPC를 실행할 수 없다'
+);
+-- 반환 모양을 바꾸며 drop 후 다시 만든 함수도 권한을 다시 받았는지
+select ok(
+  has_function_privilege('anon', 'public.claim_response(text, text)', 'execute'),
+  'anon은 claim_response를 실행할 수 있다'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.claim_response(text, text)', 'execute'),
+  'authenticated는 claim_response를 실행할 수 없다'
 );
 
 -- 실제로 anon 역할로 실행

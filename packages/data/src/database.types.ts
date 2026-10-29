@@ -112,8 +112,11 @@ export type Database = {
       claim_response: {
         Args: { p_name: string; p_slug: string };
         Returns: {
+          name: string;
           response_id: string;
+          slots: number[];
           token: string;
+          updated_at: string;
         }[];
       };
       create_event: {
@@ -129,8 +132,11 @@ export type Database = {
       join_event: {
         Args: { p_name: string; p_slug: string };
         Returns: {
+          name: string;
           response_id: string;
+          slots: number[];
           token: string;
+          updated_at: string;
         }[];
       };
       save_slots: {
