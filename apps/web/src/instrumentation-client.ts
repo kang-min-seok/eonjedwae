@@ -1,10 +1,15 @@
 // 브라우저에서 앱이 인터랙티브해지기 전에 한 번 실행되는 진입점. PostHog를 명시 이벤트만 받도록 초기화한다.
 // 키가 없거나 목 모드면 초기화하지 않아 track()이 아무것도 보내지 않는다. 자동 수집·세션 녹화·설문은 모두 끈다.
+// posthog-js(~100KiB)가 첫 화면 대역폭·메인 스레드를 먹지 않도록, 페이지 load 뒤 한가할 때 동적으로 불러온다.
 
-import posthog from 'posthog-js';
+import { connectAnalytics } from '@/lib/analytics';
 import { ANALYTICS_ENABLED, APP_ENV, POSTHOG_KEY } from '@/lib/env';
 
-if (ANALYTICS_ENABLED) {
+/** 브라우저가 계속 바빠도 이 시간 안에는 불러온다 */
+const IDLE_TIMEOUT_MS = 3_000;
+
+async function startPosthog() {
+  const { default: posthog } = await import('posthog-js');
   posthog.init(POSTHOG_KEY, {
     // next.config.ts rewrites로 같은 출처를 거쳐 광고 차단기에 덜 막히게 한다
     api_host: '/ingest',
@@ -23,4 +28,21 @@ if (ANALYTICS_ENABLED) {
     },
   });
   posthog.register({ app_env: APP_ENV });
+  connectAnalytics((name, props) => posthog.capture(name, props));
+}
+
+function whenIdle(task: () => void) {
+  if ('requestIdleCallback' in window)
+    window.requestIdleCallback(task, { timeout: IDLE_TIMEOUT_MS });
+  else setTimeout(task, 0);
+}
+
+function afterLoad(task: () => void) {
+  if (document.readyState === 'complete') task();
+  else window.addEventListener('load', task, { once: true });
+}
+
+if (ANALYTICS_ENABLED) {
+  // 불러오기에 실패하면(광고 차단 등) 지표만 빠지고 화면은 그대로 동작한다
+  afterLoad(() => whenIdle(() => void startPosthog().catch(() => {})));
 }

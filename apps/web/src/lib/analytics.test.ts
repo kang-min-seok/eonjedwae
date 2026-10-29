@@ -1,9 +1,8 @@
-// analytics.ts 테스트 — 키 없을 때·목 모드일 때 no-op, 키 있을 때 capture, onceFor 중복 방지와 저장소 예외 흡수.
+// analytics.ts 테스트 — 키 없을 때·목 모드일 때 no-op, 키 있을 때 capture, 연결 전 이벤트 큐, onceFor 중복 방지와 저장소 예외 흡수.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const capture = vi.fn();
-vi.mock('posthog-js', () => ({ default: { capture } }));
 
 function memorySessionStorage() {
   const map = new Map<string, string>();
@@ -22,6 +21,7 @@ async function loadAnalytics(env: { key?: string; mocking?: string }) {
 }
 
 const props = { event_slug: 'three333', method: 'copy' } as const;
+const viewed = { step: 'dates' } as const;
 
 beforeEach(() => {
   capture.mockClear();
@@ -35,21 +35,50 @@ afterEach(() => {
 
 describe('track', () => {
   it('키가 없으면 보내지 않는다', async () => {
-    const { track } = await loadAnalytics({});
+    const { track, connectAnalytics } = await loadAnalytics({});
     track('share_clicked', props);
+    connectAnalytics(capture);
     expect(capture).not.toHaveBeenCalled();
   });
 
   it('키가 있어도 목 모드면 보내지 않는다', async () => {
-    const { track } = await loadAnalytics({ key: 'phc_test', mocking: 'enabled' });
+    const { track, connectAnalytics } = await loadAnalytics({
+      key: 'phc_test',
+      mocking: 'enabled',
+    });
     track('share_clicked', props);
+    connectAnalytics(capture);
     expect(capture).not.toHaveBeenCalled();
   });
 
-  it('키가 있으면 이름과 속성을 그대로 보낸다', async () => {
-    const { track } = await loadAnalytics({ key: 'phc_test' });
+  it('연결된 뒤에는 이름과 속성을 그대로 바로 보낸다', async () => {
+    const { track, connectAnalytics } = await loadAnalytics({ key: 'phc_test' });
+    connectAnalytics(capture);
     track('share_clicked', props);
     expect(capture).toHaveBeenCalledWith('share_clicked', props);
+  });
+
+  it('연결 전 이벤트는 쌓아 두었다가 연결될 때 순서대로 한 번씩 보낸다', async () => {
+    const { track, connectAnalytics } = await loadAnalytics({ key: 'phc_test' });
+    track('create_step_viewed', viewed);
+    track('share_clicked', props);
+    expect(capture).not.toHaveBeenCalled();
+    connectAnalytics(capture);
+    expect(capture.mock.calls).toEqual([
+      ['create_step_viewed', viewed],
+      ['share_clicked', props],
+    ]);
+    connectAnalytics(capture);
+    expect(capture).toHaveBeenCalledTimes(2);
+  });
+
+  it('연결이 끝내 안 되어도 큐는 상한까지만 쌓는다', async () => {
+    const { track, connectAnalytics, MAX_PENDING_EVENTS } = await loadAnalytics({
+      key: 'phc_test',
+    });
+    for (let index = 0; index <= MAX_PENDING_EVENTS; index += 1) track('share_clicked', props);
+    connectAnalytics(capture);
+    expect(capture).toHaveBeenCalledTimes(MAX_PENDING_EVENTS);
   });
 });
 

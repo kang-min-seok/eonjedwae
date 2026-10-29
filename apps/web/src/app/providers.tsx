@@ -1,9 +1,10 @@
 // 앱 전역 Provider. TanStack Query 클라이언트, 토스트, 목 모드 배지(MockBadge)를 묶는다.
 // 목 배지는 목 모드에서만 동적 import해, 프로덕션 번들에 목 코드(시드·MSW)가 들어가지 않게 한다.
+// isDataError는 errors 하위 경로로 불러온다 — 패키지 진입점은 supabase-js까지 끌고 와 모든 페이지 첫 로드에 실린다.
 
 'use client';
 
-import { isDataError } from '@eonjedwae/data';
+import { isDataError } from '@eonjedwae/data/errors';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';

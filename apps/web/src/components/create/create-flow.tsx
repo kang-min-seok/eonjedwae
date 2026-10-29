@@ -3,10 +3,11 @@
 
 'use client';
 
-import { createEventInputSchema, normalizeDates, todayKst } from '@eonjedwae/core';
+import { normalizeDates, todayKst } from '@eonjedwae/core';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DatePicker } from '@/components/create/date-picker';
+import { DatesStepShell } from '@/components/create/dates-step-shell';
 import {
   analyticsPreset,
   DEFAULT_TIME_CHOICE,
@@ -18,12 +19,13 @@ import { TitleField } from '@/components/create/title-field';
 import { BottomBar, PrimaryButton } from '@/components/ui/bottom-bar';
 import { useToast } from '@/components/ui/toast';
 import { track } from '@/lib/analytics';
+import { useCreateEvent } from '@/lib/create-event-query';
 import { markCreated } from '@/lib/local-response';
-import { useCreateEvent } from '@/lib/queries';
 import { hasVisitedAsGuest } from '@/lib/visit-origin';
 
 const STEP_PARAM = 'step';
 const TIME_STEP = 'time';
+const CREATE_FAILED_MESSAGE = '링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';
 
 export function CreateFlow() {
   const router = useRouter();
@@ -34,6 +36,8 @@ export function CreateFlow() {
   const [title, setTitle] = useState('');
   const [timeChoice, setTimeChoice] = useState<TimeChoice>(DEFAULT_TIME_CHOICE);
   const createEvent = useCreateEvent();
+  /** 검증 스키마를 불러오는 동안 두 번 눌러 모임이 두 개 생기지 않게 막는다 */
+  const validating = useRef(false);
 
   useEffect(() => {
     if (step === 'time' && dates.size === 0) router.replace('/');
@@ -43,11 +47,19 @@ export function CreateFlow() {
     track('create_step_viewed', { step });
   }, [step]);
 
-  function submit() {
-    if (createEvent.isPending) return;
-    const parsed = createEventInputSchema(todayKst()).safeParse(
-      toCreateEventInput(timeChoice, title, normalizeDates([...dates])),
-    );
+  /** 검증 스키마(zod)는 제출할 때 불러와 홈 첫 로드 번들에서 뺀다 */
+  async function submit() {
+    if (createEvent.isPending || validating.current) return;
+    validating.current = true;
+    const schemaModule = await import('@eonjedwae/core/event-input').catch(() => null);
+    validating.current = false;
+    if (!schemaModule) {
+      toast.show(CREATE_FAILED_MESSAGE);
+      return;
+    }
+    const parsed = schemaModule
+      .createEventInputSchema(todayKst())
+      .safeParse(toCreateEventInput(timeChoice, title, normalizeDates([...dates])));
     if (!parsed.success) {
       toast.show(parsed.error.issues[0]?.message ?? '입력을 확인해 주세요');
       return;
@@ -66,7 +78,7 @@ export function CreateFlow() {
         });
         router.push(`/e/${slug}/share`);
       },
-      onError: () => toast.show('링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'),
+      onError: () => toast.show(CREATE_FAILED_MESSAGE),
     });
   }
 
@@ -86,7 +98,7 @@ export function CreateFlow() {
         </header>
         <TimeStep value={timeChoice} onChange={setTimeChoice} />
         <BottomBar>
-          <PrimaryButton onClick={submit} disabled={createEvent.isPending}>
+          <PrimaryButton onClick={() => void submit()} disabled={createEvent.isPending}>
             {createEvent.isPending ? '만드는 중…' : '링크 만들기'}
           </PrimaryButton>
         </BottomBar>
@@ -95,13 +107,7 @@ export function CreateFlow() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 pt-6">
-      <header className="flex flex-col gap-1.5">
-        <h1 className="text-[22px] font-bold tracking-tight">언제 중에 만날까요?</h1>
-        <p className="text-[15px] text-muted">
-          날짜를 누르거나 옆으로 쭉 끌어서 여러 날을 고르세요.
-        </p>
-      </header>
+    <DatesStepShell>
       <DatePicker
         today={today}
         selected={dates}
@@ -117,6 +123,6 @@ export function CreateFlow() {
           {dates.size ? `다음 · ${dates.size}일` : '날짜를 골라 주세요'}
         </PrimaryButton>
       </BottomBar>
-    </main>
+    </DatesStepShell>
   );
 }
