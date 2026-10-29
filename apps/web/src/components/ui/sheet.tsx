@@ -15,19 +15,25 @@ interface SheetProps {
 export function Sheet({ title, onClose, children }: SheetProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  const latestOnClose = useRef(onClose);
 
+  useEffect(() => {
+    latestOnClose.current = onClose;
+  });
+
+  // 열 때 한 번만 포커스를 옮긴다. onClose는 렌더마다 새 함수라 의존성에 넣으면 입력할 때마다 포커스가 입력칸에서 빠진다
   useEffect(() => {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     panel.current?.focus();
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') latestOnClose.current();
     }
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       previous?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-30 flex items-end">
