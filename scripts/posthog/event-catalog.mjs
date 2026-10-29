@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 export const ANALYTICS_PATH = 'apps/web/src/lib/analytics.ts';
 
 /** posthog.register로 모든 이벤트에 붙는 속성(instrumentation-client.ts). */
-const SUPER_PROPERTIES = ['app_env'];
+const SUPER_PROPERTIES = ['app_env', 'locale'];
 
 /** 이벤트 이름 → 속성 이름 집합. */
 export function readEventCatalog(path = ANALYTICS_PATH) {

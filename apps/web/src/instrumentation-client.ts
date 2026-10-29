@@ -27,7 +27,8 @@ async function startPosthog() {
       if (process.env.NODE_ENV === 'development') instance.debug();
     },
   });
-  posthog.register({ app_env: APP_ENV });
+  // 언어별 지표를 나눠 보려고 페이지 언어(proxy가 정해 레이아웃이 <html lang>에 넣은 값)를 모든 이벤트에 붙인다
+  posthog.register({ app_env: APP_ENV, locale: document.documentElement.lang });
   connectAnalytics((name, props) => posthog.capture(name, props));
 }
 
