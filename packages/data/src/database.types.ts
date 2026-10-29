@@ -129,6 +129,7 @@ export type Database = {
         };
         Returns: string;
       };
+      get_event: { Args: { p_slug: string }; Returns: Json };
       join_event: {
         Args: { p_name: string; p_slug: string };
         Returns: {

@@ -5,10 +5,6 @@ import { DataError } from '#errors';
 import { byName } from '#respondents';
 import type { EventDetail, JoinResult, Respondent } from '#types';
 
-/** 모임 조회 select. responses는 컬럼 권한 때문에 반드시 나열해야 한다(`*` 금지). */
-export const EVENT_SELECT =
-  'id,slug,title,mode,dates,start_slot,end_slot,last_date,responses(id,name,slots,updated_at)';
-
 export interface ResponseRow {
   id: string;
   name: string;
@@ -16,6 +12,7 @@ export interface ResponseRow {
   updated_at: string;
 }
 
+/** `get_event` RPC가 돌려주는 json. 응답자에 편집 토큰 해시는 없다. */
 export interface EventRow {
   id: string;
   slug: string;

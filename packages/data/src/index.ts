@@ -6,6 +6,6 @@ export * from '#types';
 export * from '#errors';
 export * from '#client';
 export * from '#api';
-export { EVENT_SELECT, toEventDetail } from '#map';
+export { toEventDetail } from '#map';
 export { upsertRespondent } from '#respondents';
 export type { EventRow, ResponseRow } from '#map';

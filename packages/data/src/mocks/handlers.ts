@@ -6,11 +6,7 @@ import type { MockDb } from '#mocks/db';
 import { MockRpcError } from '#mocks/db';
 import type { MockControls } from '#mocks/scenarios';
 
-/** supabase-js 2.x의 maybeSingle()은 이 헤더 없이 배열을 받아 직접 푼다. single() 등 다른 호출을 위해 두 모양 모두 흉내 낸다. */
-const OBJECT_ACCEPT = 'application/vnd.pgrst.object+json';
-const EQ_PREFIX = 'eq.';
 const HTTP_BAD_REQUEST = 400;
-const HTTP_NOT_ACCEPTABLE = 406;
 const HTTP_INTERNAL_ERROR = 500;
 const HTTP_NO_CONTENT = 204;
 
@@ -54,22 +50,8 @@ export function createHandlers({ baseUrl, db, controls }: HandlerOptions) {
   }
 
   return [
-    http.get(`${rest}/events`, async ({ request }) => {
-      await delay(controls.delayMs);
-      const filter = new URL(request.url).searchParams.get('slug') ?? '';
-      const slug = filter.startsWith(EQ_PREFIX) ? filter.slice(EQ_PREFIX.length) : '';
-      const row = db.getEvent(slug);
-      if (request.headers.get('Accept')?.includes(OBJECT_ACCEPT)) {
-        return row
-          ? HttpResponse.json(row)
-          : postgrestError(
-              'PGRST116',
-              'JSON object requested, multiple (or no) rows returned',
-              HTTP_NOT_ACCEPTABLE,
-            );
-      }
-      return HttpResponse.json(row ? [row] : []);
-    }),
+    // 없는 slug면 실제 함수처럼 200 + null
+    rpc('get_event', (body) => (typeof body.p_slug === 'string' ? db.getEvent(body.p_slug) : null)),
     rpc('create_event', (body) =>
       db.createEvent({
         p_title: body.p_title,

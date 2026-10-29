@@ -1,9 +1,9 @@
-// 화면이 쓰는 데이터 함수 6개. 읽기는 REST select, 쓰기는 RPC로만 하고, 실패는 모두 DataError로 던진다.
+// 화면이 쓰는 데이터 함수 6개. 읽기·쓰기 모두 RPC로만 하고(anon은 테이블을 직접 읽지 못한다), 실패는 모두 DataError로 던진다.
 // web은 이 함수를 직접 부르지 않고 TanStack Query 훅(lib/queries.ts)으로 감싸 쓴다.
 
 import type { DataClient } from '#client';
 import { toDataError } from '#errors';
-import { EVENT_SELECT, requireValue, toEventDetail, toJoinResult } from '#map';
+import { requireValue, toEventDetail, toJoinResult } from '#map';
 import type { EventRow } from '#map';
 import type { CreateEventInput, EventDetail, JoinResult, ResponseCredential } from '#types';
 
@@ -20,9 +20,8 @@ function unwrap<T>({ data, error, status }: SupabaseResult<T>): T {
 
 /** 없는 slug면 null. */
 export async function getEvent(client: DataClient, slug: string): Promise<EventDetail | null> {
-  const row = unwrap(
-    await client.from('events').select(EVENT_SELECT).eq('slug', slug).maybeSingle<EventRow>(),
-  );
+  // get_event는 json을 돌려줘 생성 타입이 Json이다. 모양은 SQL의 json_build_object가 EventRow에 맞춘다.
+  const row = unwrap(await client.rpc('get_event', { p_slug: slug })) as EventRow | null;
   return row ? toEventDetail(row) : null;
 }
 
