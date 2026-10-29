@@ -1,8 +1,8 @@
--- claim_response: 이름으로 새 토큰을 받으면 이전 토큰은 BAD_TOKEN이 된다. 없는 이름·모임·만료 오류.
+-- claim_response: 이름으로 새 토큰을 받으면 이전 토큰은 BAD_TOKEN이 된다. 응답자의 최신 칸·updated_at을 같이 돌려준다. 없는 이름·모임·만료 오류.
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(9);
 
 create temp table ev as
 select public.create_event('가져오기 테스트', 'date', array[private.today_kst()]) as slug;
@@ -24,6 +24,16 @@ select throws_ok(
   format($$ select public.save_slots(%L, %L, '{0}') $$,
     (select response_id from original), (select token from original)),
   'P0001', 'BAD_TOKEN', '이전 토큰은 무효'
+);
+
+-- 다른 기기에서 칠한 최신 칸을 같이 돌려준다
+create temp table reclaimed as
+select * from public.claim_response((select slug from ev), '서연');
+select is((select slots from reclaimed), '{0}'::integer[], '저장된 최신 칸을 돌려준다');
+select is(
+  (select updated_at from reclaimed),
+  (select updated_at from public.responses where id = (select response_id from original)),
+  '저장된 updated_at을 돌려준다'
 );
 select throws_ok(
   format($$ select public.claim_response(%L, '없는이름') $$, (select slug from ev)),

@@ -1,9 +1,9 @@
--- join_event: 토큰 발급(원문은 반환만, DB에는 해시), 이름 trim, NAME_TAKEN·EVENT_FULL·EVENT_NOT_FOUND·EXPIRED·INVALID_INPUT.
+-- join_event: 토큰 발급(원문은 반환만, DB에는 해시), 이름 trim, 응답자 행(name·slots·updated_at) 반환, NAME_TAKEN·EVENT_FULL·EVENT_NOT_FOUND·EXPIRED·INVALID_INPUT.
 -- 만료 모임은 함수로 만들 수 없어(지난 날짜 거절) 테이블에 직접 넣는다.
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(13);
 
 create temp table ev as
 select public.create_event('참여 테스트', 'date', array[private.today_kst()]) as slug;
@@ -25,6 +25,13 @@ select isnt(
   (select edit_token_hash from public.responses where id = (select response_id from joined)),
   (select token from joined),
   '원문 토큰은 저장하지 않는다'
+);
+select is((select name from joined), '지민', '저장된 이름(trim)을 돌려준다');
+select is((select slots from joined), '{}'::integer[], '새 응답의 칸은 비어 있다');
+select is(
+  (select updated_at from joined),
+  (select updated_at from public.responses where id = (select response_id from joined)),
+  '저장된 updated_at을 돌려준다'
 );
 
 select throws_ok(

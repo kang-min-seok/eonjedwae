@@ -54,3 +54,9 @@ export interface ResponseCredential {
   responseId: string;
   token: string;
 }
+
+/** 참여·가져오기 결과. 응답자 행을 같이 받아, 모임을 다시 읽지 않고 목록에 넣는다. */
+export interface JoinResult {
+  credential: ResponseCredential;
+  respondent: Respondent;
+}

@@ -19,13 +19,17 @@ import { TitleField } from '@/components/create/title-field';
 import { BottomBar, PrimaryButton } from '@/components/ui/bottom-bar';
 import { useToast } from '@/components/ui/toast';
 import { track } from '@/lib/analytics';
-import { useCreateEvent } from '@/lib/create-event-query';
+import { preloadCreateEvent, useCreateEvent } from '@/lib/create-event-query';
 import { markCreated } from '@/lib/local-response';
 import { hasVisitedAsGuest } from '@/lib/visit-origin';
 
 const STEP_PARAM = 'step';
 const TIME_STEP = 'time';
 const CREATE_FAILED_MESSAGE = '링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+
+function loadEventInputSchema() {
+  return import('@eonjedwae/core/event-input');
+}
 
 export function CreateFlow() {
   const router = useRouter();
@@ -47,11 +51,18 @@ export function CreateFlow() {
     track('create_step_viewed', { step });
   }, [step]);
 
+  /** 제출에 쓸 청크(검증 스키마·데이터 계층)는 시간 단계에서 미리 받는다. 기다리지 않으며 첫 로드 번들에는 넣지 않는다 */
+  useEffect(() => {
+    if (step !== 'time') return;
+    loadEventInputSchema().catch(() => {});
+    preloadCreateEvent();
+  }, [step]);
+
   /** 검증 스키마(zod)는 제출할 때 불러와 홈 첫 로드 번들에서 뺀다 */
   async function submit() {
     if (createEvent.isPending || validating.current) return;
     validating.current = true;
-    const schemaModule = await import('@eonjedwae/core/event-input').catch(() => null);
+    const schemaModule = await loadEventInputSchema().catch(() => null);
     validating.current = false;
     if (!schemaModule) {
       toast.show(CREATE_FAILED_MESSAGE);
