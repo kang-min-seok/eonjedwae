@@ -6,9 +6,7 @@ import { LOCALES, OPEN_GRAPH_LOCALE, TITLE_SEPARATOR } from '@/lib/i18n/config';
 import type { Locale } from '@/lib/i18n/config';
 import { MESSAGES } from '@/lib/i18n/messages';
 import { localePath } from '@/lib/i18n/paths';
-
-/** 배포 주소. sitemap·robots·metadataBase가 절대 URL로 쓴다 */
-export const SITE_URL = 'https://eonjedwae-alpha.vercel.app';
+import { SITE_URL } from '@/lib/site-url';
 
 /** 서비스 대표 이미지(1200×630). 홈과 없는 모임의 미리보기가 쓴다 */
 export const HOME_IMAGE_SIZE = { width: 1200, height: 630 } as const;
