@@ -43,14 +43,6 @@ export function hourOf(slot: number): number {
   return Math.floor((slot * MINUTES_PER_SLOT) / MINUTES_PER_HOUR);
 }
 
-/** 칠한 칸 수 → "1시간 30분". */
-export function durationLabel(slotCount: number): string {
-  const minutes = slotCount * MINUTES_PER_SLOT;
-  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
-  const rest = minutes % MINUTES_PER_HOUR;
-  return [hours ? `${hours}시간` : '', rest ? `${rest}분` : ''].filter(Boolean).join(' ');
-}
-
 export function isValidTimeRange(start: number, end: number): boolean {
   return (
     Number.isInteger(start) &&
@@ -62,9 +54,9 @@ export function isValidTimeRange(start: number, end: number): boolean {
 }
 
 export const TIME_PRESETS = [
-  { id: 'evening', label: '저녁', startSlot: 36, endSlot: 48 },
-  { id: 'day', label: '낮', startSlot: 20, endSlot: 36 },
-  { id: 'all-day', label: '하루 종일', startSlot: 18, endSlot: 48 },
+  { id: 'evening', startSlot: 36, endSlot: 48 },
+  { id: 'day', startSlot: 20, endSlot: 36 },
+  { id: 'all-day', startSlot: 18, endSlot: 48 },
 ] as const;
 
 export type TimePreset = (typeof TIME_PRESETS)[number];

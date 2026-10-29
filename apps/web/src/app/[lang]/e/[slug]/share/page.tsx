@@ -13,11 +13,11 @@ import { cacheableEvent, lookupEvent } from '@/lib/server-data';
 
 export async function generateMetadata({
   params,
-}: PageProps<'/e/[slug]/share'>): Promise<Metadata> {
+}: PageProps<'/[lang]/e/[slug]/share'>): Promise<Metadata> {
   return eventMetadata((await params).slug);
 }
 
-async function ShareContent({ params }: { params: PageProps<'/e/[slug]/share'>['params'] }) {
+async function ShareContent({ params }: { params: PageProps<'/[lang]/e/[slug]/share'>['params'] }) {
   const { slug } = await params;
   const lookup = await lookupEvent(slug);
   if (lookup.kind === 'missing') notFound();
@@ -28,7 +28,7 @@ async function ShareContent({ params }: { params: PageProps<'/e/[slug]/share'>['
   );
 }
 
-export default function SharePage({ params }: PageProps<'/e/[slug]/share'>) {
+export default function SharePage({ params }: PageProps<'/[lang]/e/[slug]/share'>) {
   return (
     <Suspense fallback={<LoadingMessage />}>
       <ShareContent params={params} />

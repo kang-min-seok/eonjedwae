@@ -4,7 +4,6 @@
 'use client';
 
 import {
-  dateLabel,
   dayCodes,
   encodeSlot,
   isAllPainted,
@@ -27,6 +26,7 @@ import {
   useHoldToPaint,
 } from '@/components/event/use-hold-to-paint';
 import type { PaintInput } from '@/components/event/use-hold-to-paint';
+import { useFormat, useMessages } from '@/lib/i18n/i18n-provider';
 
 interface PaintGridProps {
   event: TimeEvent;
@@ -54,6 +54,8 @@ export function PaintGrid({
   onTap,
   instantTouch,
 }: PaintGridProps) {
+  const { paint } = useMessages();
+  const { dateLabel } = useFormat();
   const cellsRef = useRef<HTMLDivElement>(null);
   const bandRef = useRef<HTMLDivElement>(null);
   const { ring, armedCode, clearRing } = useHoldToPaint({
@@ -102,7 +104,7 @@ export function PaintGrid({
             <button
               type="button"
               onClick={() => onCommit(toggleCodes(slots, codes))}
-              aria-label={`${dateLabel(date)} 하루 전체 칠하기`}
+              aria-label={paint.paintDay(dateLabel(date))}
               className="rounded-lg underline decoration-muted decoration-dotted underline-offset-[5px]"
             >
               <DayHeadText date={date} full={isAllPainted(slots, codes)} />

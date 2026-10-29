@@ -5,6 +5,7 @@ import { isDataError } from '@eonjedwae/data';
 import { useToast } from '@/components/ui/toast';
 import { track } from '@/lib/analytics';
 import type { AnalyticsEvents } from '@/lib/analytics';
+import { useMessages } from '@/lib/i18n/i18n-provider';
 import { useClaim } from '@/lib/queries';
 
 type ClaimSource = AnalyticsEvents['response_claimed']['from'];
@@ -12,18 +13,19 @@ type ClaimSource = AnalyticsEvents['response_claimed']['from'];
 export function useClaimFlow(slug: string) {
   const claim = useClaim(slug);
   const toast = useToast();
+  const { errors } = useMessages();
 
   function start(name: string, from: ClaimSource) {
     // 이름 입력 화면에서 가져오면 권한 저장과 함께 화면이 바뀌어 mutate()의 onSuccess가 불리지 않는다 — promise로 받는다
     claim.mutateAsync(name).then(
       () => {
         track('response_claimed', { event_slug: slug, from });
-        toast.show('이어서 고칠 수 있어요.');
+        toast.show(errors.claimed);
       },
       (error: unknown) => {
-        if (isDataError(error, 'NOT_FOUND')) toast.show('그 이름의 응답이 없어요.');
-        else if (isDataError(error, 'EXPIRED')) toast.show('기간이 끝난 모임이에요.');
-        else toast.show('가져오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+        if (isDataError(error, 'NOT_FOUND')) toast.show(errors.claimNotFound);
+        else if (isDataError(error, 'EXPIRED')) toast.show(errors.expired);
+        else toast.show(errors.claimFailed);
       },
     );
   }

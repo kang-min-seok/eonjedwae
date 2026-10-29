@@ -12,6 +12,7 @@ import {
 } from '@eonjedwae/core';
 import type { ReactNode } from 'react';
 import type { TimeChoice } from '@/components/create/time-choice';
+import { useMessages } from '@/lib/i18n/i18n-provider';
 
 const CUSTOM_DEFAULT = { startSlot: 38, endSlot: 44 };
 
@@ -54,22 +55,23 @@ function Option({
 
 export function TimeStep({ value, onChange }: TimeStepProps) {
   const custom = value.kind === 'custom' ? value : null;
+  const { time } = useMessages();
 
   return (
-    <div role="radiogroup" aria-label="시간 범위" className="flex flex-col gap-2.5">
+    <div role="radiogroup" aria-label={time.rangeLabel} className="flex flex-col gap-2.5">
       {TIME_PRESETS.map((preset) => (
         <Option
           key={preset.id}
           selected={value.kind === 'preset' && value.presetId === preset.id}
           onSelect={() => onChange({ kind: 'preset', presetId: preset.id })}
-          title={preset.label}
+          title={time.presets[preset.id]}
           detail={`${slotLabel(preset.startSlot)} ~ ${slotLabel(preset.endSlot)}`}
         />
       ))}
       <Option
         selected={custom !== null}
         onSelect={() => onChange({ kind: 'custom', ...CUSTOM_DEFAULT })}
-        title="직접 고르기"
+        title={time.custom}
         detail={
           custom ? `${slotLabel(custom.startSlot)} ~ ${slotLabel(custom.endSlot)}` : undefined
         }
@@ -77,7 +79,7 @@ export function TimeStep({ value, onChange }: TimeStepProps) {
         {custom && (
           <div className="flex items-center gap-2 px-4 pb-4">
             <select
-              aria-label="시작 시각"
+              aria-label={time.startTime}
               value={custom.startSlot}
               onChange={(event) => {
                 const startSlot = Number(event.target.value);
@@ -94,7 +96,7 @@ export function TimeStep({ value, onChange }: TimeStepProps) {
             </select>
             <span className="text-muted">~</span>
             <select
-              aria-label="끝 시각"
+              aria-label={time.endTime}
               value={custom.endSlot}
               onChange={(event) =>
                 onChange({
@@ -117,7 +119,7 @@ export function TimeStep({ value, onChange }: TimeStepProps) {
       <Option
         selected={value.kind === 'date'}
         onSelect={() => onChange({ kind: 'date' })}
-        title="시간은 안 정할래요, 날짜만"
+        title={time.dateOnly}
       />
     </div>
   );

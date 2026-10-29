@@ -3,20 +3,14 @@
 
 'use client';
 
-import {
-  availabilityByCode,
-  availableAt,
-  dateLabel,
-  encodeSlot,
-  heatLevel,
-  slotLabel,
-} from '@eonjedwae/core';
+import { availabilityByCode, availableAt, encodeSlot, heatLevel, slotLabel } from '@eonjedwae/core';
 import type { Respondent, TimeEvent } from '@eonjedwae/data';
 import { useMemo, useState } from 'react';
 import { DayHeadText } from '@/components/event/day-head';
 import { cellBorderClass, TimeGridFrame } from '@/components/event/time-grid-frame';
 import type { GridPaging } from '@/components/event/use-grid-paging';
 import { WhoSheet } from '@/components/event/who-sheet';
+import { useFormat, useMessages } from '@/lib/i18n/i18n-provider';
 
 const HEAT_CLASSES = ['', 'bg-heat-1', 'bg-heat-2', 'bg-heat-3', 'bg-heat-4', 'bg-heat-5'];
 
@@ -27,6 +21,8 @@ interface HeatmapProps {
 }
 
 export function Heatmap({ event, people, paging }: HeatmapProps) {
+  const { results } = useMessages();
+  const { dateLabel } = useFormat();
   const availability = useMemo(() => availabilityByCode(people), [people]);
   const [picked, setPicked] = useState<{ dateIndex: number; slot: number } | null>(null);
   const total = people.length;
@@ -39,11 +35,7 @@ export function Heatmap({ event, people, paging }: HeatmapProps) {
         paging={paging}
         startSlot={event.startSlot}
         endSlot={event.endSlot}
-        bandNote={
-          <p className="text-[13px] text-muted">
-            진할수록 많은 사람이 되는 시간이에요. 칸을 누르면 누가 되는지 보여요.
-          </p>
-        }
+        bandNote={<p className="text-[13px] text-muted">{results.heatHint}</p>}
         renderHead={(dateIndex) => <DayHeadText date={event.dates[dateIndex] ?? ''} />}
         renderCell={(dateIndex, slot, column) => {
           const code = encodeSlot({ dateIndex, slot });
@@ -56,7 +48,7 @@ export function Heatmap({ event, people, paging }: HeatmapProps) {
               key={code}
               role="button"
               tabIndex={-1}
-              aria-label={`${dateLabel(event.dates[dateIndex] ?? '')} ${slotLabel(slot)} ${count}명`}
+              aria-label={`${dateLabel(event.dates[dateIndex] ?? '')} ${slotLabel(slot)} ${results.people(count)}`}
               onClick={() => setPicked({ dateIndex, slot })}
               className={`relative grid cursor-pointer place-items-center text-[11px] font-semibold tabular-nums ${cellBorderClass(
                 slot,

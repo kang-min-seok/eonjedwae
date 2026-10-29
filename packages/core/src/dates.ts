@@ -5,7 +5,6 @@ import { DATE_WINDOW_DAYS, EXPIRY_DAYS } from '#limits';
 
 const TIME_ZONE = 'Asia/Seoul';
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const WEEKDAYS = '일월화수목금토';
 export const SUNDAY = 0;
 export const SATURDAY = 6;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -52,15 +51,6 @@ export function normalizeDates(dates: readonly string[]): string[] {
 /** 0 = 일요일. */
 export function weekdayOf(iso: string): number {
   return new Date(toUtcMs(iso)).getUTCDay();
-}
-
-export function weekdayLabel(iso: string): string {
-  return WEEKDAYS[weekdayOf(iso)] ?? '';
-}
-
-/** "10/25(일)" */
-export function dateLabel(iso: string): string {
-  return `${monthDayLabel(iso)}(${weekdayLabel(iso)})`;
 }
 
 /** "10/25" */

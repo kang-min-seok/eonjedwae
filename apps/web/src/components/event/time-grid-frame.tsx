@@ -4,6 +4,7 @@
 import { hourOf, isHourStart, slotRange } from '@eonjedwae/core';
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import type { GridPaging } from '@/components/event/use-grid-paging';
+import { useMessages } from '@/lib/i18n/i18n-provider';
 
 interface TimeGridFrameProps {
   paging: GridPaging;
@@ -29,6 +30,7 @@ export function TimeGridFrame({
   cellsRef,
   cellsProps,
 }: TimeGridFrameProps) {
+  const { paint } = useMessages();
   const slots = slotRange(startSlot, endSlot);
   const columns = { gridTemplateColumns: `repeat(${paging.pageDates.length}, minmax(0, 1fr))` };
 
@@ -41,7 +43,7 @@ export function TimeGridFrame({
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            aria-label="이전 날짜"
+            aria-label={paint.prevDates}
             disabled={!paging.canPrev}
             onClick={paging.prev}
             className="h-9 w-10 rounded-lg border border-line bg-surface text-lg disabled:opacity-30"
@@ -51,7 +53,7 @@ export function TimeGridFrame({
           <span className="text-sm font-semibold tabular-nums">{paging.label}</span>
           <button
             type="button"
-            aria-label="다음 날짜"
+            aria-label={paint.nextDates}
             disabled={!paging.canNext}
             onClick={paging.next}
             className="h-9 w-10 rounded-lg border border-line bg-surface text-lg disabled:opacity-30"
@@ -81,7 +83,7 @@ export function TimeGridFrame({
                 isHourStart(slot) ? 'border-line' : 'border-transparent'
               }`}
             >
-              {isHourStart(slot) ? `${hourOf(slot)}시` : ''}
+              {isHourStart(slot) ? paint.hour(hourOf(slot)) : ''}
             </span>
           ))}
         </div>

@@ -1,11 +1,10 @@
-// dates.ts 테스트 — KST 오늘(UTC 15:00 경계), 형식 검증, 라벨, 선택 가능 범위, 만료, 달력.
+// dates.ts 테스트 — KST 오늘(UTC 15:00 경계), 형식 검증, 선택 가능 범위, 만료, 달력.
 
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
   calendarMonth,
   calendarMonthsFrom,
-  dateLabel,
   datesBetween,
   diffDays,
   isExpired,
@@ -42,11 +41,6 @@ describe('dates', () => {
       '2026-10-26',
       '2026-10-27',
     ]);
-  });
-
-  it('라벨', () => {
-    expect(dateLabel('2026-10-25')).toBe('10/25(일)');
-    expect(dateLabel('2026-11-07')).toBe('11/7(토)');
   });
 
   it('오늘부터 90일 뒤까지 고를 수 있다', () => {

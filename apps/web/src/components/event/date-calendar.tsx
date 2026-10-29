@@ -3,8 +3,7 @@
 
 import { calendarMonth, dayOfMonth, SUNDAY } from '@eonjedwae/core';
 import type { ReactNode } from 'react';
-
-const WEEKDAY_HEADS = ['일', '월', '화', '수', '목', '금', '토'];
+import { useFormat } from '@/lib/i18n/i18n-provider';
 const MONTH_KEY_LENGTH = 7;
 
 function monthsOf(dates: readonly string[]) {
@@ -21,19 +20,22 @@ interface DateCalendarProps {
 }
 
 export function DateCalendar({ dates, renderDate }: DateCalendarProps) {
+  const format = useFormat();
   const indexOf = new Map(dates.map((date, index) => [date, index]));
   return (
     <div className="flex flex-col gap-4">
       {monthsOf(dates).map((month) => (
         <section
           key={month.key}
-          aria-label={`${month.year}년 ${month.month}월`}
+          aria-label={format.monthTitle(month.year, month.month)}
           className="rounded-2xl border border-line bg-surface p-3"
         >
-          <h3 className="mb-2 text-center text-[15px] font-semibold">{month.month}월</h3>
+          <h3 className="mb-2 text-center text-[15px] font-semibold">
+            {format.monthName(month.year, month.month)}
+          </h3>
           <div className="grid grid-cols-7 text-center text-[11px] text-muted">
-            {WEEKDAY_HEADS.map((head, index) => (
-              <span key={head} className={index === SUNDAY ? 'text-sunday' : undefined}>
+            {format.weekdayHeads.map((head, index) => (
+              <span key={index} className={index === SUNDAY ? 'text-sunday' : undefined}>
                 {head}
               </span>
             ))}

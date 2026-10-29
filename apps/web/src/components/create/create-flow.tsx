@@ -3,7 +3,7 @@
 
 'use client';
 
-import { normalizeDates, todayKst } from '@eonjedwae/core';
+import { isValidationMessage, normalizeDates, todayKst } from '@eonjedwae/core';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { DatePicker } from '@/components/create/date-picker';
@@ -19,13 +19,14 @@ import { TitleField } from '@/components/create/title-field';
 import { BottomBar, PrimaryButton } from '@/components/ui/bottom-bar';
 import { useToast } from '@/components/ui/toast';
 import { track } from '@/lib/analytics';
+import { useLocalePath, useMessages } from '@/lib/i18n/i18n-provider';
+import { eventPath } from '@/lib/i18n/paths';
 import { preloadCreateEvent, useCreateEvent } from '@/lib/create-event-query';
 import { markCreated } from '@/lib/local-response';
 import { hasVisitedAsGuest } from '@/lib/visit-origin';
 
 const STEP_PARAM = 'step';
 const TIME_STEP = 'time';
-const CREATE_FAILED_MESSAGE = '링크를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.';
 
 function loadEventInputSchema() {
   return import('@eonjedwae/core/event-input');
@@ -35,6 +36,8 @@ export function CreateFlow() {
   const router = useRouter();
   const step = useSearchParams().get(STEP_PARAM) === TIME_STEP ? 'time' : 'dates';
   const toast = useToast();
+  const messages = useMessages();
+  const localePath = useLocalePath();
   const [today] = useState(todayKst);
   const [dates, setDates] = useState<ReadonlySet<string>>(new Set());
   const [title, setTitle] = useState('');
@@ -44,8 +47,8 @@ export function CreateFlow() {
   const validating = useRef(false);
 
   useEffect(() => {
-    if (step === 'time' && dates.size === 0) router.replace('/');
-  }, [step, dates.size, router]);
+    if (step === 'time' && dates.size === 0) router.replace(localePath('/'));
+  }, [step, dates.size, router, localePath]);
 
   useEffect(() => {
     track('create_step_viewed', { step });
@@ -65,18 +68,23 @@ export function CreateFlow() {
     const schemaModule = await loadEventInputSchema().catch(() => null);
     validating.current = false;
     if (!schemaModule) {
-      toast.show(CREATE_FAILED_MESSAGE);
+      toast.show(messages.create.createFailed);
       return;
     }
     const parsed = schemaModule
       .createEventInputSchema(todayKst())
       .safeParse(toCreateEventInput(timeChoice, title, normalizeDates([...dates])));
     if (!parsed.success) {
-      toast.show(parsed.error.issues[0]?.message ?? '입력을 확인해 주세요');
+      const issue = parsed.error.issues[0]?.message;
+      toast.show(
+        isValidationMessage(issue) ? messages.validation[issue] : messages.create.invalidInput,
+      );
       return;
     }
     const input = parsed.data;
-    createEvent.mutate(input, {
+    // 제목을 비우면 만드는 사람 언어의 기본 이름을 채워 보낸다. 서버 SQL의 기본 이름은 이 경로를 거치지 않은 요청의 안전망이다
+    const titled = { ...input, title: input.title || messages.defaultTitle };
+    createEvent.mutate(titled, {
       onSuccess: (slug) => {
         markCreated(slug);
         track('event_created', {
@@ -87,9 +95,9 @@ export function CreateFlow() {
           has_title: input.title !== '',
           came_from_link: hasVisitedAsGuest(),
         });
-        router.push(`/e/${slug}/share`);
+        router.push(localePath(`${eventPath(slug)}/share`));
       },
-      onError: () => toast.show(CREATE_FAILED_MESSAGE),
+      onError: () => toast.show(messages.create.createFailed),
     });
   }
 
@@ -102,15 +110,15 @@ export function CreateFlow() {
             onClick={() => router.back()}
             className="self-start py-1 text-sm text-muted"
           >
-            ‹ 날짜 다시 고르기
+            {messages.create.backToDates}
           </button>
-          <h1 className="text-[22px] font-bold tracking-tight">몇 시쯤 만날까요?</h1>
-          <p className="text-[15px] text-muted">고른 {dates.size}일 모두 같은 시간대로 물어봐요.</p>
+          <h1 className="text-[22px] font-bold tracking-tight">{messages.create.timeHeading}</h1>
+          <p className="text-[15px] text-muted">{messages.create.timeHint(dates.size)}</p>
         </header>
         <TimeStep value={timeChoice} onChange={setTimeChoice} />
         <BottomBar>
           <PrimaryButton onClick={() => void submit()} disabled={createEvent.isPending}>
-            {createEvent.isPending ? '만드는 중…' : '링크 만들기'}
+            {createEvent.isPending ? messages.create.creating : messages.create.createLink}
           </PrimaryButton>
         </BottomBar>
       </main>
@@ -123,15 +131,15 @@ export function CreateFlow() {
         today={today}
         selected={dates}
         onChange={setDates}
-        onLimit={() => toast.show('날짜는 31일까지 고를 수 있어요.')}
+        onLimit={() => toast.show(messages.create.dateLimit)}
       />
       <TitleField value={title} onChange={setTitle} />
       <BottomBar>
         <PrimaryButton
           disabled={dates.size === 0}
-          onClick={() => router.push(`/?${STEP_PARAM}=${TIME_STEP}`)}
+          onClick={() => router.push(localePath(`/?${STEP_PARAM}=${TIME_STEP}`))}
         >
-          {dates.size ? `다음 · ${dates.size}일` : '날짜를 골라 주세요'}
+          {dates.size ? messages.create.next(dates.size) : messages.create.pickDates}
         </PrimaryButton>
       </BottomBar>
     </DatesStepShell>

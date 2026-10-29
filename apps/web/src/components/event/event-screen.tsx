@@ -10,6 +10,7 @@ import { NameGate } from '@/components/event/name-gate';
 import { Participation } from '@/components/event/participation';
 import { LoadingMessage, NewEventLink, StatusMessage } from '@/components/ui/status-message';
 import { track } from '@/lib/analytics';
+import { useMessages } from '@/lib/i18n/i18n-provider';
 import { isCreator, setCredential, useCredential } from '@/lib/local-response';
 import { useEventQuery } from '@/lib/queries';
 import { markVisitedAsGuest } from '@/lib/visit-origin';
@@ -18,6 +19,7 @@ export function EventScreen({ slug }: { slug: string }) {
   const query = useEventQuery(slug);
   const credential = useCredential(slug);
   const [today] = useState(todayKst);
+  const { common, event } = useMessages();
   const view = resolveEventView({
     data: query.data,
     isError: query.isError,
@@ -50,26 +52,26 @@ export function EventScreen({ slug }: { slug: string }) {
     case 'error':
       return (
         <StatusMessage
-          title="모임을 불러오지 못했어요"
-          body="인터넷 연결을 확인하고 다시 시도해 주세요."
+          title={event.loadFailedTitle}
+          body={event.loadFailedBody}
           action={
             <button
               type="button"
               onClick={() => void query.refetch()}
               className="h-13 rounded-xl bg-accent font-semibold text-accent-ink"
             >
-              다시 시도
+              {common.retry}
             </button>
           }
         />
       );
     case 'not-found':
-      return <StatusMessage title="없거나 기간이 끝난 모임이에요" action={<NewEventLink />} />;
+      return <StatusMessage title={common.eventGone} action={<NewEventLink />} />;
     case 'expired':
       return (
         <StatusMessage
-          title="기간이 끝난 모임이에요"
-          body={`'${view.event.title}'의 마지막 날짜가 지났어요. 새 모임을 만들어 주세요.`}
+          title={event.expiredTitle}
+          body={event.expiredBody(view.event.title)}
           action={<NewEventLink />}
         />
       );
