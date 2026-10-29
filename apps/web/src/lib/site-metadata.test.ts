@@ -15,13 +15,13 @@ describe('siteJsonLd', () => {
     expect(siteJsonLd('ko')).toMatchObject({
       name: '언제돼',
       alternateName: ['WhenOkay'],
-      url: 'https://eonjedwae-alpha.vercel.app/',
+      url: 'https://whenokay.com/',
       inLanguage: 'ko',
     });
     expect(siteJsonLd('en')).toMatchObject({
       name: 'WhenOkay',
       alternateName: ['언제돼'],
-      url: 'https://eonjedwae-alpha.vercel.app/en',
+      url: 'https://whenokay.com/en',
       inLanguage: 'en',
     });
   });

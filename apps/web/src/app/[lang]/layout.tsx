@@ -8,7 +8,8 @@ import { Providers } from '@/app/providers';
 import { LOCALES } from '@/lib/i18n/config';
 import { I18nProvider } from '@/lib/i18n/i18n-provider';
 import { getLocale, getMessages } from '@/lib/i18n/server';
-import { homeImage, openGraphBase, SITE_URL, siteTitle } from '@/lib/site-metadata';
+import { homeImage, openGraphBase, siteTitle } from '@/lib/site-metadata';
+import { SITE_URL } from '@/lib/site-url';
 import '@/app/globals.css';
 
 // 한국어 폰트는 유니코드 조각 수백 개로 나뉘어, preload를 켜면 안 쓰는 조각까지 전부 최우선으로 받아 LCP를 막는다.
