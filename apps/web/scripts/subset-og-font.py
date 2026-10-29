@@ -1,4 +1,4 @@
-# 링크 미리보기(opengraph-image)용 한글 폰트를 만든다. Noto Sans KR 가변 폰트를 Bold(700) 고정 폰트로 바꾸고,
+# 링크 미리보기(모임 미리보기 이미지)용 한글 폰트를 만든다. Noto Sans KR 가변 폰트를 Bold(700) 고정 폰트로 바꾸고,
 # KS X 1001 한글 2,350자 + ASCII + 몇몇 문장 부호만 남겨 src/app/fonts/og-bold.ttf로 저장한다(ImageResponse는 ttf/otf/woff만 받는다).
 #
 # 사용법: python apps/web/scripts/subset-og-font.py <NotoSansKR-VF.ttf 경로>

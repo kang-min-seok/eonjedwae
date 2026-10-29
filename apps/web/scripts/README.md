@@ -4,7 +4,7 @@
 
 ## `subset-og-font.py` — 링크 미리보기용 한글 폰트
 
-`src/app/e/[slug]/opengraph-image.tsx`가 쓰는 `src/app/fonts/og-bold.ttf`를 만든다. `ImageResponse`(Satori)는 woff2와 가변 폰트를 못 읽고, 한글 전체 폰트는 수 MB라서 굵기를 하나로 고정하고 글자를 줄인다.
+`src/lib/event-og-image.tsx`(모임 미리보기 이미지)가 쓰는 `src/app/fonts/og-bold.ttf`를 만든다. `ImageResponse`(Satori)는 woff2와 가변 폰트를 못 읽고, 한글 전체 폰트는 수 MB라서 굵기를 하나로 고정하고 글자를 줄인다.
 
 - 원본: Noto Sans KR 가변 폰트(`NotoSansKR-VF.ttf`, SIL Open Font License 1.1 — 서브셋·동봉 가능). Windows는 `C:\Windows\Fonts`에 있고, 없으면 Google Fonts에서 받는다.
 - 결과: Bold(700) 고정, KS X 1001 한글 2,350자 + ASCII + `·…‘’“”~` (약 480KB). 이 밖의 글자(예: 똠, 햏)는 미리보기에서 빈 칸으로 나온다.
