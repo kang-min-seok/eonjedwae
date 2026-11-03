@@ -13,7 +13,6 @@ import { MyTime } from '@/components/event/my-time';
 import { Results } from '@/components/event/results';
 import { useGridPaging } from '@/components/event/use-grid-paging';
 import { useSlotSaver } from '@/components/event/use-slot-saver';
-import { BottomBar, PrimaryButton, SecondaryButton } from '@/components/ui/bottom-bar';
 import { SaveIndicator } from '@/components/ui/save-indicator';
 import { useToast } from '@/components/ui/toast';
 import { track } from '@/lib/analytics';
@@ -120,19 +119,6 @@ export function Participation({ event, credential }: ParticipationProps) {
           <Results event={event} people={people} myId={credential.responseId} paging={paging} />
         )}
       </div>
-      {!isWide && (
-        <BottomBar>
-          {tab === 'mine' ? (
-            <PrimaryButton onClick={() => changeTab('all')}>
-              {messages.event.showResults}
-            </PrimaryButton>
-          ) : (
-            <SecondaryButton onClick={() => changeTab('mine')}>
-              {messages.event.editMine}
-            </SecondaryButton>
-          )}
-        </BottomBar>
-      )}
     </main>
   );
 }

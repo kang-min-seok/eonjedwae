@@ -104,8 +104,6 @@ export const ko = {
     expiredBody: (title: string) => `'${title}'의 마지막 날짜가 지났어요. 새 모임을 만들어 주세요.`,
     joinedAs: (name: string) => `${name}님으로 참여 중`,
     tabs: { mine: '내 시간', all: '모두의 시간' },
-    showResults: '결과 보기',
-    editMine: '내 시간 고치기',
     badToken: '다른 기기에서 이 응답을 가져갔어요. 이름을 다시 눌러 주세요.',
   },
   nameGate: {
@@ -164,6 +162,10 @@ export const ko = {
     confirmBody:
       '내 응답이 맞을 때만 눌러 주세요. 이 기기에서 고치면 전에 쓰던 기기에서는 더 고칠 수 없어요.',
     confirmYes: '네, 제 응답이에요',
+  },
+  createOwn: {
+    prompt: '다른 모임 시간도 링크 하나로 정해 보세요',
+    link: '모임 만들기',
   },
   feedback: {
     link: '의견 보내기',

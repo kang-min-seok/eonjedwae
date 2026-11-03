@@ -113,8 +113,6 @@ export const en: Messages = {
     expiredBody: (title) => `The last date of “${title}” has passed. Please create a new event.`,
     joinedAs: (name) => `Joined as ${name}`,
     tabs: { mine: 'My times', all: 'Everyone’s times' },
-    showResults: 'See results',
-    editMine: 'Edit my times',
     badToken: 'Another device took over this response. Tap your name again.',
   },
   nameGate: {
@@ -172,6 +170,10 @@ export const en: Messages = {
     confirmBody:
       'Only tap this if it’s really your response. Once you edit on this device, the device you used before can’t edit it anymore.',
     confirmYes: 'Yes, it’s mine',
+  },
+  createOwn: {
+    prompt: 'Find a time for your next meetup with one link, too',
+    link: 'Create an event',
   },
   feedback: {
     link: 'Send feedback',
