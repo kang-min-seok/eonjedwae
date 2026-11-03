@@ -173,6 +173,10 @@ export const en: Messages = {
       'Only tap this if it’s really your response. Once you edit on this device, the device you used before can’t edit it anymore.',
     confirmYes: 'Yes, it’s mine',
   },
+  createOwn: {
+    prompt: 'Find a time for your next meetup with one link, too',
+    link: 'Create an event',
+  },
   feedback: {
     link: 'Send feedback',
     fieldLabel: 'Feedback',

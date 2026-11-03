@@ -165,6 +165,10 @@ export const ko = {
       '내 응답이 맞을 때만 눌러 주세요. 이 기기에서 고치면 전에 쓰던 기기에서는 더 고칠 수 없어요.',
     confirmYes: '네, 제 응답이에요',
   },
+  createOwn: {
+    prompt: '다른 모임 시간도 링크 하나로 정해 보세요',
+    link: '모임 만들기',
+  },
   feedback: {
     link: '의견 보내기',
     fieldLabel: '의견',

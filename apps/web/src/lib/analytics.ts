@@ -27,6 +27,7 @@ export interface AnalyticsEvents {
   first_drag_painted: { event_slug: string; input: 'touch' | 'mouse'; ms_since_start: number };
   result_viewed: { event_slug: string; respondent_count: number; has_full_overlap: boolean };
   save_failed: { event_slug: string; code: string };
+  create_cta_clicked: { event_slug: string };
   feedback_sent: { event_slug: string | null };
 }
 
