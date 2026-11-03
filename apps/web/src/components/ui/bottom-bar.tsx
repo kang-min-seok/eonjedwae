@@ -25,15 +25,3 @@ export function PrimaryButton({ children, ...props }: ButtonHTMLAttributes<HTMLB
     </button>
   );
 }
-
-export function SecondaryButton({ children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className="h-13 flex-1 rounded-xl border border-line bg-surface px-4 text-base font-semibold disabled:opacity-35"
-    >
-      {children}
-    </button>
-  );
-}

@@ -113,8 +113,6 @@ export const en: Messages = {
     expiredBody: (title) => `The last date of “${title}” has passed. Please create a new event.`,
     joinedAs: (name) => `Joined as ${name}`,
     tabs: { mine: 'My times', all: 'Everyone’s times' },
-    showResults: 'See results',
-    editMine: 'Edit my times',
     badToken: 'Another device took over this response. Tap your name again.',
   },
   nameGate: {

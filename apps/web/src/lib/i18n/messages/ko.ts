@@ -104,8 +104,6 @@ export const ko = {
     expiredBody: (title: string) => `'${title}'의 마지막 날짜가 지났어요. 새 모임을 만들어 주세요.`,
     joinedAs: (name: string) => `${name}님으로 참여 중`,
     tabs: { mine: '내 시간', all: '모두의 시간' },
-    showResults: '결과 보기',
-    editMine: '내 시간 고치기',
     badToken: '다른 기기에서 이 응답을 가져갔어요. 이름을 다시 눌러 주세요.',
   },
   nameGate: {
